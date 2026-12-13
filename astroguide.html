@@ -228,6 +228,20 @@
   .tabpanel[hidden]{display:none}
   .tabpanel > .card + .card{margin-top:22px}
   @media (max-width:560px){ .tab{flex:1 1 auto; padding:11px 10px; text-align:center} }
+
+  /* ---- Onglets Parts et Éclipses ---- */
+  #partsBody, #eclBody{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  #partsBody table, #eclBody table{ min-width:max-content; }
+  td.wrap{ white-space:normal; min-width:200px; font-family:var(--ui); font-size:12.5px; line-height:1.7 }
+  .ctc{ display:inline-block; margin:0 12px 0 0; white-space:nowrap }
+  .wheel-wrap.big{ max-width:700px }
+  .ecl-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch }
+  .pk{ max-height:260px; overflow:auto; border:1px solid var(--line-soft); border-radius:8px; padding:10px 12px; margin-top:8px }
+  .dasha-controls label.inl{ flex-direction:row; align-items:center; gap:7px; text-transform:none; letter-spacing:0; font-weight:400; font-size:13px; color:var(--parch); margin-bottom:6px }
+  .dasha-controls label.inl input{ width:auto }
+  details.partpick > summary{ cursor:pointer; font-size:13.5px; color:var(--brass); font-weight:600; margin:4px 0 }
+  #eclViews{ width:auto; display:inline-flex; flex-wrap:wrap }
+  .dasha-controls[hidden]{ display:none }
 </style>
 </head>
 <body>
@@ -235,7 +249,7 @@
   <header>
     <div class="eyebrow">Éphéméride Suisse · calcul de précision</div>
     <h1>Astro<em>guide</em></h1>
-    <p class="lede">Calculateur astrologique : thème natal, transits et révolutions solaires —
+    <p class="lede">Calculateur astrologique : thème natal, parts arabes, éclipses, transits et révolutions solaires —
        positions, maisons, dignités, aspects et roue du ciel, calculés dans votre navigateur et exportables.</p>
     <div class="degree-rule" aria-hidden="true"></div>
   </header>
@@ -306,6 +320,8 @@
       <button class="tab" id="tab-theme" data-tab="theme" type="button" role="tab" aria-selected="true">Thème</button>
       <button class="tab" id="tab-prev"  data-tab="prev"  type="button" role="tab" aria-selected="false">Prévisions</button>
       <button class="tab" id="tab-vedic" data-tab="vedic" type="button" role="tab" aria-selected="false">Védique</button>
+      <button class="tab" id="tab-parts" data-tab="parts" type="button" role="tab" aria-selected="false">Parts</button>
+      <button class="tab" id="tab-eclipses" data-tab="eclipses" type="button" role="tab" aria-selected="false">Éclipses</button>
     </div>
 
     <div class="tabpanel" data-panel="theme" role="tabpanel" aria-labelledby="tab-theme">
@@ -564,6 +580,158 @@
         </div>
       </section>
     </div>
+    <div class="tabpanel" data-panel="parts" role="tabpanel" aria-labelledby="tab-parts" hidden>
+      <section class="card" id="partsWheelCard" aria-labelledby="pw-title" hidden>
+        <h2 id="pw-title">Parts sur la carte du ciel</h2>
+        <p class="sub">Les parts cochées dans le listing ci-dessous s'inscrivent à l'intérieur de la roue (points et numéros en vert) ; leur numéro renvoie au listing. Au-delà de 40 parts, la roue n'affiche plus que les points (infobulle au survol).</p>
+        <div class="export-actions" style="margin-bottom:12px">
+          <button type="button" class="btn" data-pw-preset="herm">7 hermétiques</button>
+          <button type="button" class="btn" data-pw-preset="all">Toutes</button>
+          <button type="button" class="btn" data-pw-preset="none">Aucune</button>
+        </div>
+        <div class="wheel-wrap" id="wheelParts"></div>
+      </section>
+
+      <section class="card" id="partsCard" aria-labelledby="pt-title" hidden>
+        <h2 id="pt-title">Listing des parts</h2>
+        <p class="sub">75 parts d'après le listing du logiciel Olympia. Formule : <b>base + A − B</b>, positions en degrés et minutes, zodiaque tropical, maisons Placidus. Les aspects sont calculés avec les planètes, le Nœud Nord et les angles.</p>
+        <div class="dasha-controls">
+          <label>Formules de nuit
+            <select id="partsNight">
+              <option value="herm" selected>Inversées pour les 7 parts hermétiques (tradition)</option>
+              <option value="none">Fixes, sans inversion</option>
+            </select>
+          </label>
+          <label>Maîtres de signes (R)
+            <select id="partsRulers">
+              <option value="mod" selected>Modernes (comme Olympia)</option>
+              <option value="trad">Traditionnels</option>
+            </select>
+          </label>
+          <label>Orbe des aspects (°)
+            <input id="partsOrb" type="number" value="2" step="0.25" min="0" max="5" inputmode="decimal">
+          </label>
+        </div>
+        <div id="partsInfo" class="dasha-moon"></div>
+        <div id="partsBody"></div>
+      </section>
+
+      <section class="card export-block" id="export-parts">
+        <div class="export-head">
+          <div>
+            <h2 style="margin-bottom:2px">Export</h2>
+            <p class="sub" style="margin:0">Le listing des parts arabes.</p>
+          </div>
+          <div class="export-actions">
+            <div class="seg" data-seg="parts" role="group" aria-label="Format d'export" style="width:auto">
+              <button type="button" data-fmt="txt" aria-pressed="true" style="flex:0 0 auto;padding:8px 14px">Texte</button>
+              <button type="button" data-fmt="csv" aria-pressed="false" style="flex:0 0 auto;padding:8px 14px">CSV</button>
+              <button type="button" data-fmt="json" aria-pressed="false" style="flex:0 0 auto;padding:8px 14px">JSON</button>
+            </div>
+          </div>
+        </div>
+        <pre></pre>
+        <div class="export-actions" style="margin-top:14px">
+          <button class="btn" data-copy="parts">Copier</button>
+          <button class="btn" data-dl="parts">Télécharger</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="tabpanel" data-panel="eclipses" role="tabpanel" aria-labelledby="tab-eclipses" hidden>
+      <section class="card" id="eclCard" aria-labelledby="ecl-title" hidden>
+        <h2 id="ecl-title">Éclipses de la vie · contacts avec le thème natal</h2>
+        <p class="sub">Toutes les éclipses solaires et lunaires, de la naissance à l'âge choisi. Un contact : l'éclipse tombe à moins de l'orbe d'un point du thème, en conjonction ou en opposition. Pour les cuspides, la conjonction suffit (l'opposition d'une cuspide est la cuspide opposée). La position d'une éclipse est celle du Soleil (solaire) ou de la Lune (lunaire) à son maximum.</p>
+        <div class="dasha-controls">
+          <label>Jusqu'à l'âge de
+            <input id="eclAge" type="number" value="90" min="1" max="150" step="1" inputmode="numeric">
+          </label>
+          <label>Orbe (°)
+            <input id="eclOrb" type="number" value="2" min="0" max="3" step="0.25" inputmode="decimal">
+          </label>
+        </div>
+        <div class="dasha-controls" style="margin-bottom:4px">
+          <label class="inl"><input type="checkbox" id="eclPen" checked> Éclipses lunaires pénombrales</label>
+          <label class="inl"><input type="checkbox" id="eclGrpPlanets" checked> Planètes et Nœud Nord</label>
+          <label class="inl"><input type="checkbox" id="eclGrpCusps" checked> 12 cuspides</label>
+          <label class="inl"><input type="checkbox" id="eclGrpParts" checked> Parts arabes</label>
+        </div>
+        <details class="partpick">
+          <summary>Parts retenues pour les contacts (<span id="eclPartCount">7</span> sur 75)</summary>
+          <div class="export-actions" style="margin:6px 0">
+            <button type="button" class="btn" data-ep-preset="herm">7 hermétiques</button>
+            <button type="button" class="btn" data-ep-preset="all">Toutes</button>
+            <button type="button" class="btn" data-ep-preset="none">Aucune</button>
+          </div>
+          <div class="pk"><div id="eclPartPick" class="ptgrid"></div></div>
+        </details>
+        <div id="eclSummary" class="dasha-moon" style="margin-top:14px"></div>
+      </section>
+
+      <section class="card" id="eclViewCard" aria-labelledby="eclv-title" hidden>
+        <h2 id="eclv-title" style="margin-bottom:10px">Présentation</h2>
+        <div class="seg" id="eclViews" role="group" aria-label="Présentation des éclipses">
+          <button type="button" data-eview="table" aria-pressed="true" style="flex:0 0 auto;padding:9px 16px">Tableau</button>
+          <button type="button" data-eview="point" aria-pressed="false" style="flex:0 0 auto;padding:9px 16px">Par point du thème</button>
+          <button type="button" data-eview="timeline" aria-pressed="false" style="flex:0 0 auto;padding:9px 16px">Frise de vie</button>
+          <button type="button" data-eview="matrix" aria-pressed="false" style="flex:0 0 auto;padding:9px 16px">Matrice</button>
+          <button type="button" data-eview="wheel" aria-pressed="false" style="flex:0 0 auto;padding:9px 16px">Roue</button>
+        </div>
+        <div class="dasha-controls" style="margin-top:16px">
+          <label>Éclipses
+            <select id="eclfType"><option value="all">Toutes</option><option value="S">Solaires</option><option value="L">Lunaires</option><option value="nopen">Sans les pénombrales</option></select>
+          </label>
+          <label>Points
+            <select id="eclfGroup"><option value="all">Tous</option><option value="planet">Planètes et nœud</option><option value="cusp">Cuspides</option><option value="part">Parts</option></select>
+          </label>
+          <label>Aspect
+            <select id="eclfAsp"><option value="all">Les deux</option><option value="0">Conjonction ☌</option><option value="180">Opposition ☍</option></select>
+          </label>
+          <label>Écart maximal
+            <select id="eclfOrb"><option value="all">Orbe choisi</option><option value="0.5">0°30′</option><option value="1">1°</option><option value="1.5">1°30′</option></select>
+          </label>
+          <label>Point contenant
+            <input id="eclfText" type="text" placeholder="ex. Fortune" style="width:130px">
+          </label>
+          <label>Tri
+            <select id="eclfSort"><option value="date">Date</option><option value="orb">Écart</option><option value="point">Point du thème</option></select>
+          </label>
+        </div>
+        <div id="eclWheelCtl" class="dasha-controls" hidden>
+          <label>Période : de l'année <input id="eclWFrom" type="number" step="1" style="width:90px"></label>
+          <label>à l'année <input id="eclWTo" type="number" step="1" style="width:90px"></label>
+          <label class="inl"><input type="checkbox" id="eclWHits" checked> Seulement les éclipses avec contact</label>
+          <div class="export-actions" style="align-self:flex-end;margin-bottom:6px">
+            <button type="button" class="btn" data-wspan="0">Cette année</button>
+            <button type="button" class="btn" data-wspan="3">3 ans</button>
+            <button type="button" class="btn" data-wspan="10">10 ans</button>
+            <button type="button" class="btn" data-wspan="life">Toute la vie</button>
+          </div>
+        </div>
+        <div id="eclBody"></div>
+      </section>
+
+      <section class="card export-block" id="export-eclipses">
+        <div class="export-head">
+          <div>
+            <h2 style="margin-bottom:2px">Export</h2>
+            <p class="sub" style="margin:0">Tous les contacts éclipses / thème (avec l'orbe et les parts choisis ci-dessus).</p>
+          </div>
+          <div class="export-actions">
+            <div class="seg" data-seg="eclipses" role="group" aria-label="Format d'export" style="width:auto">
+              <button type="button" data-fmt="txt" aria-pressed="true" style="flex:0 0 auto;padding:8px 14px">Texte</button>
+              <button type="button" data-fmt="csv" aria-pressed="false" style="flex:0 0 auto;padding:8px 14px">CSV</button>
+              <button type="button" data-fmt="json" aria-pressed="false" style="flex:0 0 auto;padding:8px 14px">JSON</button>
+            </div>
+          </div>
+        </div>
+        <pre></pre>
+        <div class="export-actions" style="margin-top:14px">
+          <button class="btn" data-copy="eclipses">Copier</button>
+          <button class="btn" data-dl="eclipses">Télécharger</button>
+        </div>
+      </section>
+    </div>
   </div><!-- /.results-full -->
 
   <footer>
@@ -704,7 +872,7 @@ function dignityLords(lon, isDay){
 
 /* ---------- État ---------- */
 let swe = null, ready = false;
-const exportFmt = { theme:'txt', prev:'txt', vedic:'txt' };
+const exportFmt = { theme:'txt', prev:'txt', vedic:'txt', parts:'txt', eclipses:'txt' };
 let lastChart = null;  // dernier thème calculé (pour l'export)
 let lastTransits = null;  // derniers transits calculés
 let lastReturn = null;  // dernière révolution solaire calculée
@@ -1447,7 +1615,8 @@ function spreadCircular(lons, minGap){
 }
 
 /* ---------- Rendu de la roue du ciel (SVG) ---------- */
-function renderWheel(c){
+function renderWheel(c, opts){
+  opts = opts || {};
   const cx = 300, cy = 300;
   // Disposition « à la française » : les planètes forment une couronne À L'EXTÉRIEUR
   // du bandeau zodiacal ; chaque corps est relié à son degré exact sur le pourtour,
@@ -1491,7 +1660,7 @@ function renderWheel(c){
     return `<path d="M${pts.join(' L')} Z" style="fill:${fill};stroke:none"/>`;
   };
 
-  let s = `<svg viewBox="-40 -40 680 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Roue du thème natal">`;
+  let s = `<svg viewBox="${opts.viewBox || '-40 -40 680 680'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Roue du thème natal">`;
 
   // Cercles de structure
   s += `<circle cx="300" cy="300" r="${R_zout}" style="fill:none;stroke:var(--brass);stroke-width:1.2"/>`;
@@ -1535,7 +1704,7 @@ function renderWheel(c){
   }
 
   // Traits d'aspects (uniquement sextile, carré, trigone, opposition) — dans le disque central
-  for (const a of c.aspects){
+  for (const a of (opts.noAspects ? [] : c.aspects)){
     if (!a.asp.draw) continue;
     const dash = a.asp.dash ? `;stroke-dasharray:${a.asp.dash}` : '';
     s += seg(a.a.lon, R_asp, a.b.lon, R_asp, `stroke:${a.asp.color};stroke-width:1.2;opacity:.85${dash}`);
@@ -1564,8 +1733,9 @@ function renderWheel(c){
              `fill:${b.retro ? 'var(--rust)' : 'var(--muted)'}`);
   });
 
+  if (opts.extra) s += opts.extra({ pol, seg, dot, txt });
   s += `</svg>`;
-  $('#wheel').innerHTML = s;
+  $(opts.target || '#wheel').innerHTML = s;
 }
 
 /* ---------- Génération de l'export ---------- */
@@ -1821,13 +1991,15 @@ function exportContent(scope){
   if (scope === 'theme'){ if (!lastChart) return ''; return f === 'csv' ? buildCsv(lastChart, null) : f === 'json' ? buildJson(lastChart, null) : buildText(lastChart, null); }
   if (scope === 'prev')  return f === 'csv' ? prevCsv() : f === 'json' ? prevJson() : prevText();
   if (scope === 'vedic') return f === 'csv' ? dashaCsv() : f === 'json' ? dashaJson() : dashaText();
+  if (scope === 'parts') return f === 'csv' ? partsCsv() : f === 'json' ? partsJson() : partsText();
+  if (scope === 'eclipses') return f === 'csv' ? eclipsesCsv() : f === 'json' ? eclipsesJson() : eclipsesText();
   return '';
 }
 function refreshExportScope(scope){
   const blk = document.getElementById('export-' + scope); if (!blk) return;
   const pre = blk.querySelector('pre'); if (pre) pre.textContent = exportContent(scope);
 }
-function refreshAllExports(){ ['theme','prev','vedic'].forEach(refreshExportScope); }
+function refreshAllExports(){ ['theme','prev','vedic','parts','eclipses'].forEach(refreshExportScope); }
 
 /* ========== Vimshottari Dasha (astrologie védique, sidéral Lahiri) ==========
    Lune sidérale -> nakshatra -> seigneur de départ -> solde de la 1re Mahadasha,
@@ -2018,6 +2190,8 @@ $('#calc').addEventListener('click', () => {
     $('#aspectsCard').hidden = false;
     try { renderDasha(lastChart); $('#dashaCard').hidden = false; }
     catch (e){ /* le Dasha ne doit jamais masquer le thème natal */ console.error(e); }
+    try { runParts(); runEclipses(); }
+    catch (e){ /* les parts et éclipses ne doivent jamais masquer le thème natal */ console.error(e); }
     $('#resultsArea').hidden = false;
     // Transits : par défaut, le ciel du moment. On ne calcule que si les champs sont valides.
     if (!$('#trDate').value || !$('#trTime').value) fillTransitNow();
@@ -2211,11 +2385,12 @@ function clearForm(){
   ['#rsCityResults','#serCityResults'].forEach(sel => { $(sel).hidden = true; $(sel).innerHTML = ''; });
   // Résultats
   lastChart = lastTransits = lastReturn = lastDasha = lastSeries = null;
+  lastParts = lastEcl = null; eclCache = null; eclUI.focus = null; eclUI.wFrom = null; eclUI.wTo = null;
   ['#wheel','#dignitiesBody','#aspectsBody','#transitsBody','#returnBody','#seriesBody',
-   '#dashaMoon','#dashaNow','#dashaBody'].forEach(sel => { $(sel).innerHTML = ''; });
+   '#dashaMoon','#dashaNow','#dashaBody','#wheelParts','#partsBody','#partsInfo','#eclSummary','#eclBody'].forEach(sel => { $(sel).innerHTML = ''; });
   $('#results').innerHTML = '<div class="empty">Renseignez les données puis lancez le calcul.</div>';
   ['#wheelCard','#dignitiesCard','#aspectsCard','#dashaCard','#transitsCard','#returnCard','#seriesCard',
-   '#resultsArea'].forEach(sel => { $(sel).hidden = true; });
+   '#partsCard','#partsWheelCard','#eclCard','#eclViewCard','#resultsArea'].forEach(sel => { $(sel).hidden = true; });
   $('#serDlLong').disabled = true; $('#serDlWide').disabled = true;
   document.querySelectorAll('.export-block pre').forEach(pre => { pre.textContent = ''; });
   selectTab('theme');
@@ -2470,6 +2645,678 @@ async function searchSerCity(){
 }
 $('#serCityBtn').addEventListener('click', searchSerCity);
 $('#serCity').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); searchSerCity(); } });
+
+/* ===== Parts arabes : moteur (listing Olympia) ===== */
+const PART_OPERANDS = ['ASC','MC','SUN','MOON','MER','VEN','MAR','JUP','SAT','URA','NEP','PLU','NN','SN','FORT','ESP','SYZ','D19',
+  'C2','C3','C5','C7','C8','C9','C10','C12','R_ASC','R_SUN','R_C2','R_C3','R_C5','R_C8','R_C9','R_C10','R_C12'];
+// [nom, base, plus, moins, hermétique(inversion nocturne)]  — formule : base + plus − moins
+const PARTS_DEF = [
+  ['Fortune','ASC','MOON','SUN',1],['Esprit','ASC','SUN','MOON',1],['Nécessité','ASC','FORT','MER',1],
+  ['Éros','ASC','VEN','ESP',1],['Courage','ASC','FORT','MAR',1],['Victoire','ASC','JUP','ESP',1],['Némésis','ASC','FORT','SAT',1],
+  ['Destinée','MC','SUN','MOON'],['Liberté','ASC','SUN','MER'],['Autorité','ASC','SUN','MAR'],['Accomplissement','ASC','SUN','JUP'],
+  ['Opportunité','ASC','SUN','SAT'],['Individualité','ASC','SUN','URA'],['Génie','ASC','SUN','NEP'],['Miracles','ASC','SUN','PLU'],
+  ['Mère','ASC','MOON','VEN'],['Chance','ASC','MOON','JUP'],['Règne','ASC','MOON','SAT'],['Révélation','ASC','MOON','NEP'],
+  ['Anareta','ASC','MOON','R_ASC'],['Héritage','ASC','MOON','C8'],['Libérateur','ASC','MOON','SYZ'],
+  ['Commerce','ASC','MER','SUN'],['Amis','ASC','MER','MOON'],['Art','ASC','MER','VEN'],['Disputes','ASC','MER','MAR'],
+  ['Espoir','ASC','MER','JUP'],['Astrologie','ASC','MER','URA'],
+  ['Beauté','ASC','VEN','SUN'],['Avenir Enfants','ASC','VEN','MOON'],['Gloire','ASC','VEN','JUP'],['Mariage (H)','ASC','VEN','SAT'],
+  ['Perversion','ASC','VEN','URA'],['Vanité','ASC','VEN','NEP'],['Magnétisme','ASC','VEN','PLU'],
+  ['Destruction','ASC','MAR','SUN'],['Maladie','ASC','MAR','SAT'],['Homosexualité','ASC','MAR','URA'],['Déception','ASC','MAR','NEP'],['Aptitude','ASC','MAR','R_ASC'],
+  ['Joie','ASC','JUP','SUN'],['Controverse','ASC','JUP','MAR'],['Frères','ASC','JUP','SAT'],
+  ['Père','ASC','SAT','SUN'],['Identité','ASC','SAT','MOON'],['Dettes','ASC','SAT','MER'],['Mariage (F)','ASC','SAT','VEN'],
+  ['Accident','ASC','SAT','MAR'],['Enfants','ASC','SAT','JUP'],['Timidité','ASC','SAT','NEP'],
+  ['Intuition','ASC','URA','SUN'],['Inattendu','ASC','URA','MOON'],['Originalité','ASC','URA','MER'],['Confiance','ASC','URA','SAT'],
+  ['Folie','ASC','NEP','SUN'],['Divination','ASC','NEP','MER'],['Occultisme','ASC','NEP','URA'],
+  ['Libido','ASC','PLU','VEN'],['Changement','ASC','PLU','JUP'],
+  ['Basis Valens','ASC','ESP','FORT'],['Addiction','ASC','SN','NEP'],['Hyleg','ASC','SYZ','MOON'],['Honneur','ASC','D19','SUN'],
+  ['Biens','ASC','C2','R_C2'],['Voyages (III)','ASC','C3','R_C3'],['Attraction','ASC','C5','R_C5'],['Mariage','ASC','C7','VEN'],
+  ['Mort (2)','ASC','C8','R_C8'],['Mort','SAT','C8','MOON'],['Éducation','ASC','C9','MER'],['Voyages (IX)','ASC','C9','R_C9'],
+  ['Reconnaissance','ASC','C10','R_C10'],['Ennemis','ASC','C12','R_C12'],['Captivité','ASC','SUN','R_SUN'],['Loterie','ASC','URA','VEN']
+];
+const RULERS_TRAD = ['MAR','VEN','MER','MOON','SUN','MER','VEN','MAR','JUP','SAT','SAT','JUP'];
+const RULERS_MOD  = ['MAR','VEN','MER','MOON','SUN','MER','VEN','PLU','JUP','SAT','URA','NEP'];
+const norm360 = x => ((x % 360) + 360) % 360;
+
+// Syzygie prénatale (dernière Nouvelle ou Pleine Lune avant l'instant jd) : longitude de la Lune à cet instant.
+function prenatalSyzygy(sweObj, jd){
+  const F = sweObj.SEFLG_SWIEPH;
+  const lonOf = (j, b) => sweObj.calc_ut(j, b, F)[0];
+  const el = j => norm360(lonOf(j, sweObj.SE_MOON) - lonOf(j, sweObj.SE_SUN));
+  const k = Math.floor(el(jd) / 180);
+  let hi = jd, lo = jd;
+  for (let i = 0; i < 200; i++){ lo = hi - 0.25; if (Math.floor(el(lo) / 180) !== k) break; hi = lo; }
+  for (let i = 0; i < 40; i++){ const mid = (lo + hi) / 2; if (Math.floor(el(mid) / 180) === k) hi = mid; else lo = mid; }
+  const j = hi;
+  return { jd:j, moon:norm360(lonOf(j, sweObj.SE_MOON)), sun:norm360(lonOf(j, sweObj.SE_SUN)), full:(k === 1) };
+}
+
+// Calcule toutes les parts. c : { bodies:[{lon}...12], asc, mc, cusps:[12 longitudes], isDay, jd }
+// opts : { nightMode:'herm'|'none', rulers:'trad'|'mod', syzMode:'moon'|'sun' }
+function computePartsFor(sweObj, c, opts){
+  opts = Object.assign({ nightMode:'herm', rulers:'trad', syzMode:'moon' }, opts || {});
+  const b = c.bodies;
+  const V = { ASC:c.asc, MC:c.mc, SUN:b[0].lon, MOON:b[1].lon, MER:b[2].lon, VEN:b[3].lon, MAR:b[4].lon, JUP:b[5].lon,
+              SAT:b[6].lon, URA:b[7].lon, NEP:b[8].lon, PLU:b[9].lon, NN:b[10].lon, SN:b[11].lon, D19:19 };
+  c.cusps.forEach((x, i) => { V['C' + (i + 1)] = x; });
+  const syz = prenatalSyzygy(sweObj, c.jd);
+  V.SYZ = opts.syzMode === 'sun' ? syz.sun : syz.moon;
+  const RUL = opts.rulers === 'mod' ? RULERS_MOD : RULERS_TRAD;
+  const ruler = lon => V[RUL[Math.floor(norm360(lon) / 30)]];
+  V.R_ASC = ruler(V.ASC); V.R_SUN = ruler(V.SUN);
+  for (const h of [2,3,5,8,9,10,12]) V['R_C' + h] = ruler(V['C' + h]);
+  const night = !c.isDay;
+  const out = []; const done = {};
+  const calc = (def) => {
+    const [name, base, plus, minus, herm] = def;
+    let p = plus, m = minus;
+    if (night && herm && opts.nightMode === 'herm'){ p = minus; m = plus; }
+    return norm360(V[base] + V[p] - V[m]);
+  };
+  // Fortune et Esprit d'abord (les autres en dépendent), dans l'ordre de PARTS_DEF
+  V.FORT = calc(PARTS_DEF[0]); V.ESP = calc(PARTS_DEF[1]);
+  PARTS_DEF.forEach((def, i) => {
+    const lon = calc(def);
+    const night_ = night && def[4] && opts.nightMode === 'herm';
+    out.push({ n:i + 1, name:def[0], base:def[1], plus:night_ ? def[3] : def[2], minus:night_ ? def[2] : def[3], herm:!!def[4], lon });
+  });
+  return { parts:out, syzygy:syz, values:V };
+}
+
+/* ====================================================================
+   PARTS ARABES + ÉCLIPSES  (onglets « Parts » et « Éclipses »)
+   Le moteur de calcul des parts (computePartsFor) est défini plus haut.
+   ==================================================================== */
+const zz = n => String(n).padStart(2, '0');
+
+// Position en degrés-minutes (arrondie à la minute), avec le signe.
+function fmtDM(lon){
+  let t = Math.round(norm360(lon) * 60);
+  if (t >= 21600) t -= 21600;
+  const si = Math.floor(t / 1800), w = t - si * 1800, d = Math.floor(w / 60), m = w % 60;
+  return { si, d, m, text:`${zz(d)}°${zz(m)}′`, glyph:SIGN_GLYPH[si], sign:SIGNS[si] };
+}
+function revToStr(rev){
+  let hh = Math.floor(rev.hour), mi = Math.round((rev.hour - hh) * 60);
+  if (mi === 60){ mi = 0; hh += 1; }
+  return `${zz(rev.day)}/${zz(rev.month)}/${rev.year} ${zz(hh % 24)}:${zz(mi)}`;
+}
+function houseOfP(lon){ return lastChart ? houseOf(lon, [undefined, ...lastChart.cuspsP]) : null; }
+const romanOf = h => h ? HOUSE_ROMAN[h - 1] : '—';
+
+const PART_LABEL = { ASC:'ASC', MC:'MC', SUN:'Soleil', MOON:'Lune', MER:'Mercure', VEN:'Vénus', MAR:'Mars', JUP:'Jupiter',
+  SAT:'Saturne', URA:'Uranus', NEP:'Neptune', PLU:'Pluton', NN:'Nœud Nord', SN:'Nœud Sud', FORT:'Part de Fortune',
+  ESP:"Part d'Esprit", SYZ:'Syzygie', D19:'19°', R_ASC:'R(ASC)', R_SUN:'R(Soleil)' };
+function partLabel(k){
+  if (PART_LABEL[k]) return PART_LABEL[k];
+  let m = k.match(/^C(\d+)$/); if (m) return 'Maison ' + m[1];
+  m = k.match(/^R_C(\d+)$/); if (m) return 'R(Maison ' + m[1] + ')';
+  return k;
+}
+const partFormula = p => `${partLabel(p.base)} + ${partLabel(p.plus)} − ${partLabel(p.minus)}`;
+
+/* ---------------------------------------------------------------- PARTS */
+const HERM_SET = [1, 2, 3, 4, 5, 6, 7];
+const partsUI = { nightMode:'herm', rulers:'mod', orb:2, wheel:new Set(HERM_SET) };
+let lastParts = null;
+
+// Points du thème avec lesquels on cherche les aspects d'une part : planètes, Nœud Nord, AS, MC.
+function natalPointsForParts(){
+  const c = lastChart;
+  const pts = c.bodies.slice(0, 11).map(b => ({ name:shortName(b.name), glyph:b.glyph, lon:b.lon }));
+  pts.push({ name:'Ascendant', glyph:'AS', lon:c.asc }, { name:'Milieu du Ciel', glyph:'MC', lon:c.mc });
+  return pts;
+}
+function contactsOfLon(lon, pts, orb){
+  const out = [];
+  for (const t of pts){
+    const d = angSep(lon, t.lon);
+    for (const asp of ASPECTS){
+      const dev = Math.abs(d - asp.angle);
+      if (dev <= orb){ out.push({ t, asp, dev }); break; }
+    }
+  }
+  out.sort((a, b) => a.dev - b.dev);
+  return out;
+}
+
+function runParts(){
+  if (!lastChart) return;
+  const c = { bodies:lastChart.bodies, asc:lastChart.asc, mc:lastChart.mc, cusps:lastChart.cuspsP,
+              isDay:lastChart.isDay, jd:lastChart.jd };
+  const r = computePartsFor(swe, c, { nightMode:partsUI.nightMode, rulers:partsUI.rulers, syzMode:'moon' });
+  const pts = natalPointsForParts();
+  r.parts.forEach(p => { p.houseP = houseOfP(p.lon); p.contacts = contactsOfLon(p.lon, pts, partsUI.orb); });
+  r.isDay = lastChart.isDay; r.opts = { ...partsUI, wheel:undefined };
+  lastParts = r;
+  renderParts();
+  renderPartsWheel();
+  $('#partsCard').hidden = false; $('#partsWheelCard').hidden = false;
+}
+
+function renderParts(){
+  const r = lastParts; if (!r) return;
+  const sy = r.syzygy, sd = fmtDM(sy.moon), rev = swe.revjul(sy.jd, 1);
+  $('#partsInfo').innerHTML =
+    `Thème <b>${r.isDay ? 'diurne' : 'nocturne'}</b>`
+    + (!r.isDay && partsUI.nightMode === 'herm' ? ' — formules des 7 parts hermétiques <b>inversées</b> (marquées ↺)' : '')
+    + (!r.isDay && partsUI.nightMode === 'none' ? ' — formules <b>fixes</b>, sans inversion nocturne' : '')
+    + `. Syzygie prénatale : ${sy.full ? 'Pleine' : 'Nouvelle'} Lune du ${zz(rev.day)}/${zz(rev.month)}/${rev.year}, `
+    + `position de la Lune ${sd.text} ${sd.glyph} ${sd.sign}. Maîtres de signes ${partsUI.rulers === 'mod' ? 'modernes' : 'traditionnels'}.`;
+  const nightHerm = !r.isDay && partsUI.nightMode === 'herm';
+  let html = `<table aria-label="Listing des parts">
+    <thead><tr><th><input type="checkbox" id="pwAll" title="Tout cocher / décocher" style="width:auto"></th><th class="num">N°</th><th>Part</th><th>Définition</th>
+    <th>Position</th><th>Signe</th><th>Maison<br>Placidus</th><th>Aspects (≤ ${partsUI.orb}°)</th></tr></thead><tbody>`;
+  for (const p of r.parts){
+    const f = fmtDM(p.lon);
+    const ctc = p.contacts.map(k => `<span class="ctc"><span style="color:${k.asp.color}">${k.asp.glyph}</span> `
+        + `<span class="body-glyph" style="margin:0">${k.t.glyph}</span> <span class="sign">${devToDMS(k.dev).text}</span></span>`).join('');
+    html += `<tr>
+      <td><input type="checkbox" data-pw="${p.n}" style="width:auto" ${partsUI.wheel.has(p.n) ? 'checked' : ''}></td>
+      <td class="num">${p.n}</td>
+      <td>${p.name}${(nightHerm && p.herm) ? ' <span class="retro" title="Formule inversée (thème nocturne)">↺</span>' : ''}</td>
+      <td class="sign">${partFormula(p)}</td>
+      <td class="pos">${f.text}</td>
+      <td class="sign">${f.glyph} ${f.sign}</td>
+      <td class="house">${romanOf(p.houseP)}</td>
+      <td class="wrap">${ctc || '<span class="sign">—</span>'}</td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  $('#partsBody').innerHTML = html;
+  syncPwAll();
+}
+function syncPwAll(){
+  const all = $('#pwAll'); if (!all || !lastParts) return;
+  const n = partsUI.wheel.size; all.checked = n === lastParts.parts.length; all.indeterminate = n > 0 && n < lastParts.parts.length;
+}
+
+// Anneau de parts dans le disque central de la roue.
+function partsRingSvg(h, parts){
+  const n = parts.length; if (!n) return '';
+  const labels = n <= 40;
+  const disp = labels ? spreadCircular(parts.map(p => p.lon), 8) : parts.map(p => p.lon);
+  let s = '';
+  parts.forEach((p, i) => {
+    const [x, y] = h.pol(p.lon, 136);
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" style="fill:var(--teal)"><title>${p.n}. ${p.name} — ${fmtDM(p.lon).text} ${fmtDM(p.lon).sign}</title></circle>`;
+    if (labels){
+      s += h.seg(p.lon, 136, disp[i], 124, 'stroke:var(--teal);stroke-width:.9;opacity:.75');
+      s += h.txt(disp[i], 113, String(p.n), 11, 'fill:var(--teal);font-weight:700;font-family:var(--ui)');
+    }
+  });
+  return s;
+}
+function renderPartsWheel(){
+  if (!lastChart || !lastParts) return;
+  const sel = lastParts.parts.filter(p => partsUI.wheel.has(p.n));
+  renderWheel(lastChart, { target:'#wheelParts', noAspects:true, extra:h => partsRingSvg(h, sel) });
+}
+function setPartsWheel(set){
+  partsUI.wheel = set;
+  document.querySelectorAll('#partsBody [data-pw]').forEach(cb => { cb.checked = set.has(+cb.dataset.pw); });
+  syncPwAll(); renderPartsWheel();
+}
+$('#partsBody').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'pwAll'){ setPartsWheel(t.checked ? new Set(lastParts.parts.map(p => p.n)) : new Set()); return; }
+  if (t.dataset.pw){
+    const n = +t.dataset.pw; if (t.checked) partsUI.wheel.add(n); else partsUI.wheel.delete(n);
+    syncPwAll(); renderPartsWheel();
+  }
+});
+document.querySelectorAll('[data-pw-preset]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.pwPreset;
+  setPartsWheel(k === 'herm' ? new Set(HERM_SET) : k === 'all' ? new Set(lastParts.parts.map(p => p.n)) : new Set());
+}));
+$('#partsNight').addEventListener('change', e => { partsUI.nightMode = e.target.value; if (lastChart){ runParts(); runEclipses(); refreshExportScope('parts'); refreshExportScope('eclipses'); } });
+$('#partsRulers').addEventListener('change', e => { partsUI.rulers = e.target.value; if (lastChart){ runParts(); runEclipses(); refreshExportScope('parts'); refreshExportScope('eclipses'); } });
+$('#partsOrb').addEventListener('input', e => {
+  const v = parseFloat(e.target.value); if (!(v >= 0)) return; partsUI.orb = v;
+  if (lastChart){ runParts(); refreshExportScope('parts'); }
+});
+
+// --- Exports « Parts »
+function partsText(){
+  if (!lastParts) return '(Parts non calculées.)';
+  const r = lastParts, i = lastChart.input;
+  const nightHerm = !r.isDay && partsUI.nightMode === 'herm';
+  let out = `PARTS ARABES — listing de ${r.parts.length} parts (d'après Olympia)\n`;
+  if (i.name) out += `${i.name}\n`;
+  out += `${zz(i.da)}/${zz(i.mo)}/${i.y}  ${zz(i.hh)}:${zz(i.mi)}  (UTC${i.tz >= 0 ? '+' : ''}${i.tz})\n`;
+  out += `Thème ${r.isDay ? 'diurne' : 'nocturne'}${nightHerm ? ' — formules hermétiques inversées (↺)' : ''} · maîtres de signes ${partsUI.rulers === 'mod' ? 'modernes' : 'traditionnels'} · maisons Placidus\n${'-'.repeat(60)}\n`;
+  for (const p of r.parts){
+    const f = fmtDM(p.lon);
+    out += `${pad(p.n, 3)} ${pad(p.name + ((nightHerm && p.herm) ? ' ↺' : ''), 19)} ${pad(partFormula(p), 34)} ${f.text} ${pad(f.sign, 11)} M${pad(romanOf(p.houseP), 5)}\n`;
+  }
+  return out;
+}
+function partsCsv(){
+  if (!lastParts) return '(Parts non calculées.)';
+  const rows = [['N','Part','Definition','Longitude','Signe','Deg','Min','Maison_Placidus','Aspects']];
+  for (const p of lastParts.parts){
+    const f = fmtDM(p.lon);
+    rows.push([p.n, p.name, partFormula(p), p.lon.toFixed(6), f.sign, f.d, f.m, romanOf(p.houseP),
+      p.contacts.map(k => `${k.asp.name} ${k.t.name} ${devToDMS(k.dev).text}`).join(' ; ')]);
+  }
+  return rows.map(r => r.map(x => /[,;"]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x).join(',')).join('\n');
+}
+function partsJson(){
+  if (!lastParts) return '{}';
+  return JSON.stringify({
+    secte: lastParts.isDay ? 'diurne' : 'nocturne', inversion_nocturne: partsUI.nightMode,
+    maitres_de_signes: partsUI.rulers, orbe_aspects: partsUI.orb,
+    syzygie_prenatale: { type: lastParts.syzygy.full ? 'pleine lune' : 'nouvelle lune', longitude_lune: +lastParts.syzygy.moon.toFixed(6) },
+    parts: lastParts.parts.map(p => { const f = fmtDM(p.lon);
+      return { n:p.n, nom:p.name, definition:partFormula(p), longitude:+p.lon.toFixed(6), signe:f.sign, deg:f.d, min:f.m,
+               maison_placidus:romanOf(p.houseP),
+               aspects:p.contacts.map(k => ({ aspect:k.asp.name, avec:k.t.name, ecart_deg:+k.dev.toFixed(4) })) }; })
+  }, null, 2);
+}
+
+/* ------------------------------------------------------------- ÉCLIPSES */
+const eclUI = { orb:2, ageMax:90, penumbral:true, grpPlanets:true, grpCusps:true, grpParts:true,
+  parts:new Set(HERM_SET), view:'table', fType:'all', fGroup:'all', fAsp:'all', fOrb:'all', fText:'', sort:'date',
+  wFrom:null, wTo:null, wOnlyHits:true, focus:null };
+let lastEcl = null, eclCache = null;
+const GROUP_ORD = { planet:0, cusp:1, part:2 };
+const GROUP_LAB = { planet:'Planète', cusp:'Cuspide', part:'Part' };
+const GROUP_COL = { planet:'#1F7A4D', cusp:'#B4552E', part:'#A81C24' };
+
+function computeEclList(birthJd, ageMax){
+  const key = birthJd + '|' + ageMax;
+  if (eclCache && eclCache.key === key) return eclCache.list;
+  const end = birthJd + ageMax * 365.2425, f = swe.SEFLG_SWIEPH, list = [];
+  const mk = (kind, r) => {
+    const jd = r.tret[0], fl = r.retFlag;
+    const sub = kind === 'S' ? ((fl & 4) ? 'totale' : (fl & 8) ? 'annulaire' : (fl & 32) ? 'hybride' : (fl & 16) ? 'partielle' : 'éclipse')
+                             : ((fl & 4) ? 'totale' : (fl & 16) ? 'partielle' : (fl & 64) ? 'pénombrale' : 'éclipse');
+    const lon = norm360(swe.calc_ut(jd, kind === 'S' ? swe.SE_SUN : swe.SE_MOON, f)[0]);
+    return { kind, sub, jd, rev:swe.revjul(jd, 1), lon, age:(jd - birthJd) / 365.2425, houseP:houseOfP(lon) };
+  };
+  let t = birthJd;
+  for (let g = 0; g < 3000; g++){ const r = swe.sol_eclipse_when_glob(t, f, 0, 0); if (!r || r.tret[0] > end) break; list.push(mk('S', r)); t = r.tret[0] + 10; }
+  t = birthJd;
+  for (let g = 0; g < 3000; g++){ const r = swe.lun_eclipse_when(t, f, 0, 0); if (!r || r.tret[0] > end) break; list.push(mk('L', r)); t = r.tret[0] + 10; }
+  list.sort((a, b) => a.jd - b.jd);
+  list.forEach((e, i) => { e.idx = i; });
+  eclCache = { key, list };
+  return list;
+}
+const eclLabel = e => `${e.kind === 'S' ? 'Solaire' : 'Lunaire'} ${e.sub}`;
+const eclDate = e => revToStr(e.rev);
+
+function buildEclTargets(){
+  const c = lastChart, T = []; let ord = 0;
+  if (eclUI.grpPlanets){
+    c.bodies.slice(0, 10).forEach(b => T.push({ group:'planet', name:shortName(b.name), glyph:b.glyph, lon:b.lon, asp:[0, 180], ord:ord++ }));
+    T.push({ group:'planet', name:'Nœud Nord', glyph:'☊', lon:c.bodies[10].lon, asp:[0, 180], ord:ord++ });
+  }
+  if (eclUI.grpCusps){
+    const ax = { 0:' (AS)', 3:' (FC)', 6:' (DS)', 9:' (MC)' };
+    c.cuspsP.forEach((x, i) => T.push({ group:'cusp', name:'Cuspide ' + HOUSE_ROMAN[i] + (ax[i] || ''), glyph:HOUSE_ROMAN[i], lon:x, asp:[0], ord:ord++ }));
+  }
+  if (eclUI.grpParts && lastParts){
+    lastParts.parts.filter(p => eclUI.parts.has(p.n)).forEach(p => T.push({ group:'part', name:p.name, glyph:'⊗', n:p.n, lon:p.lon, asp:[0, 180], ord:ord++ }));
+  }
+  T.forEach(t => { t.key = t.group + ':' + t.name; });
+  return T;
+}
+
+function runEclipses(){
+  if (!lastChart) return;
+  if (!lastParts) runParts();
+  const ageMax = Math.min(150, Math.max(1, eclUI.ageMax || 90));
+  const all = computeEclList(lastChart.jd, ageMax);
+  const list = eclUI.penumbral ? all : all.filter(e => e.sub !== 'pénombrale');
+  const targets = buildEclTargets();
+  const hits = [];
+  for (const e of list){
+    for (const t of targets){
+      const d = angSep(e.lon, t.lon);
+      for (const a of t.asp){
+        const dev = a === 0 ? d : 180 - d;
+        if (dev <= eclUI.orb) hits.push({ e, t, a, dev });
+      }
+    }
+  }
+  hits.sort((x, y) => x.e.jd - y.e.jd || x.dev - y.dev);
+  const byEcl = new Map(), byTarget = new Map();
+  for (const h of hits){
+    if (!byEcl.has(h.e)) byEcl.set(h.e, []); byEcl.get(h.e).push(h);
+    if (!byTarget.has(h.t.key)) byTarget.set(h.t.key, []); byTarget.get(h.t.key).push(h);
+  }
+  lastEcl = { list, all, targets, hits, byEcl, byTarget, ageMax };
+  if (eclUI.wFrom == null){ const y = new Date().getFullYear(); eclUI.wFrom = y; eclUI.wTo = y + 2; $('#eclWFrom').value = y; $('#eclWTo').value = y + 2; }
+  if (eclUI.focus) eclUI.focus = list.find(e => e.jd === eclUI.focus.jd) || null;
+  renderEclSummary();
+  renderEclView();
+  $('#eclCard').hidden = false; $('#eclViewCard').hidden = false;
+}
+
+function renderEclSummary(){
+  const L = lastEcl, S = L.list.filter(e => e.kind === 'S').length, M = L.list.length - S;
+  const pen = L.list.filter(e => e.sub === 'pénombrale').length;
+  const nc = L.byEcl.size;
+  const g = k => L.hits.filter(h => h.t.group === k).length;
+  const i = lastChart.input;
+  $('#eclSummary').innerHTML =
+    `<b>${L.list.length}</b> éclipses de la naissance (${zz(i.da)}/${zz(i.mo)}/${i.y}) à l'âge de ${L.ageMax} ans : `
+    + `${S} solaires, ${M} lunaires${pen ? ` (dont ${pen} pénombrales)` : ''}. `
+    + `Avec un orbe de ${eclUI.orb}° : <b>${L.hits.length}</b> contacts répartis sur ${nc} éclipses — `
+    + `${g('planet')} aux planètes et nœuds, ${g('cusp')} aux cuspides, ${g('part')} aux parts (${L.targets.filter(t => t.group === 'part').length} parts retenues).`;
+}
+
+// ---- Filtres communs aux vues
+function visibleEclipses(){
+  const U = eclUI;
+  return lastEcl.list.filter(e => U.fType === 'all' ? true : U.fType === 'S' ? e.kind === 'S' : U.fType === 'L' ? e.kind === 'L' : e.sub !== 'pénombrale');
+}
+function filteredHits(){
+  const U = eclUI; const vis = new Set(visibleEclipses());
+  let h = lastEcl.hits.filter(x => vis.has(x.e));
+  if (U.fGroup !== 'all') h = h.filter(x => x.t.group === U.fGroup);
+  if (U.fAsp !== 'all') h = h.filter(x => String(x.a) === U.fAsp);
+  if (U.fOrb !== 'all') h = h.filter(x => x.dev <= parseFloat(U.fOrb));
+  if (U.fText) h = h.filter(x => x.t.name.toLowerCase().includes(U.fText.toLowerCase()));
+  if (U.sort === 'orb') h = h.slice().sort((a, b) => a.dev - b.dev);
+  else if (U.sort === 'point') h = h.slice().sort((a, b) => GROUP_ORD[a.t.group] - GROUP_ORD[b.t.group] || a.t.ord - b.t.ord || a.e.jd - b.e.jd);
+  return h;
+}
+const aspGlyph = a => a === 0 ? '☌' : '☍';
+const aspColor = a => a === 0 ? 'var(--brass)' : 'var(--rust)';
+const aspName = a => a === 0 ? 'Conjonction' : 'Opposition';
+const tgtGlyph = t => `<span class="body-glyph" style="margin:0 3px 0 0;${t.group === 'cusp' ? 'font-family:var(--mono);font-size:12px;color:var(--brass-bright)' : t.group === 'part' ? 'color:var(--teal)' : ''}">${t.glyph}</span>`;
+const eclCell = e => `<span style="color:${e.kind === 'S' ? 'var(--brass)' : 'var(--muted)'};font-family:var(--sym)">${e.kind === 'S' ? '☉' : '☽'}</span> ${eclLabel(e)}`;
+
+function renderEclView(){
+  if (!lastEcl) return;
+  const v = eclUI.view;
+  document.querySelectorAll('#eclViews [data-eview]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.eview === v)));
+  $('#eclWheelCtl').hidden = (v !== 'wheel');
+  let html = '';
+  if (v === 'table') html = eclTableHtml();
+  else if (v === 'point') html = eclByPointHtml();
+  else if (v === 'timeline') html = eclTimelineHtml();
+  else if (v === 'matrix') html = eclMatrixHtml();
+  else if (v === 'wheel') html = eclWheelHtml();
+  $('#eclBody').innerHTML = html;
+}
+
+// ---- Vue 1 : tableau chronologique
+function eclTableHtml(){
+  const hits = filteredHits();
+  if (!hits.length) return `<div class="empty">Aucun contact avec ces filtres.</div>`;
+  let html = `<p class="alm-note">${hits.length} contact(s). Cliquez sur une date pour voir l'éclipse sur la roue. Écart ≤ 0°30′ en gras.</p>
+    <table aria-label="Contacts des éclipses avec le thème natal"><thead><tr>
+    <th>Date (UT)</th><th class="num">Âge</th><th>Éclipse</th><th>Position</th><th>Maison<br>natale</th><th></th><th>Point du thème</th><th>Type</th><th class="num">Écart</th></tr></thead><tbody>`;
+  for (const h of hits){
+    const e = h.e, f = fmtDM(e.lon), dv = devToDMS(h.dev);
+    html += `<tr>
+      <td class="pos"><button class="linkbtn" data-efocus="${e.idx}" style="font-family:var(--mono);font-size:13.5px">${eclDate(e)}</button></td>
+      <td class="num">${e.age.toFixed(1)}</td>
+      <td>${eclCell(e)}</td>
+      <td class="pos">${f.text} <span class="sign">${f.glyph}</span></td>
+      <td class="house">${romanOf(e.houseP)}</td>
+      <td><span class="asp-glyph" style="color:${aspColor(h.a)}" title="${aspName(h.a)}">${aspGlyph(h.a)}</span></td>
+      <td>${tgtGlyph(h.t)}${h.t.name}</td>
+      <td class="sign">${GROUP_LAB[h.t.group]}</td>
+      <td class="orb" style="${h.dev <= 0.5 ? 'font-weight:700;color:var(--brass-bright)' : ''}">${dv.text}</td>
+    </tr>`;
+  }
+  return html + `</tbody></table>`;
+}
+
+// ---- Vue 2 : regroupement par point du thème
+function eclByPointHtml(){
+  const hits = filteredHits();
+  if (!hits.length) return `<div class="empty">Aucun contact avec ces filtres.</div>`;
+  const map = new Map();
+  for (const h of hits){ if (!map.has(h.t.key)) map.set(h.t.key, { t:h.t, hs:[] }); map.get(h.t.key).hs.push(h); }
+  const groups = [...map.values()].sort((a, b) => GROUP_ORD[a.t.group] - GROUP_ORD[b.t.group] || a.t.ord - b.t.ord);
+  let html = `<p class="alm-note">${groups.length} point(s) du thème touchés. Dépliez un point pour voir ses éclipses.</p>`;
+  let lastG = null;
+  for (const g of groups){
+    if (g.t.group !== lastG){ lastG = g.t.group; html += `<div class="section-label">${GROUP_LAB[g.t.group]}s</div>`; }
+    const f = fmtDM(g.t.lon);
+    html += `<details class="maha"><summary><span class="dasha-lord" style="min-width:190px">${tgtGlyph(g.t)}${g.t.name}</span>`
+      + `<span class="dasha-dates">natal ${f.text} ${f.glyph} ${f.sign}</span><span class="dasha-dur">${g.hs.length} contact(s)</span></summary>
+      <div class="maha-inner"><table><thead><tr><th>Date (UT)</th><th class="num">Âge</th><th>Éclipse</th><th>Position</th><th></th><th class="num">Écart</th></tr></thead><tbody>`;
+    for (const h of g.hs){
+      const e = h.e, ef = fmtDM(e.lon);
+      html += `<tr><td class="pos"><button class="linkbtn" data-efocus="${e.idx}" style="font-family:var(--mono);font-size:13px">${eclDate(e)}</button></td>
+        <td class="num">${e.age.toFixed(1)}</td><td>${eclCell(e)}</td><td class="pos">${ef.text} <span class="sign">${ef.glyph}</span></td>
+        <td><span class="asp-glyph" style="color:${aspColor(h.a)}">${aspGlyph(h.a)}</span></td>
+        <td class="orb" style="${h.dev <= 0.5 ? 'font-weight:700;color:var(--brass-bright)' : ''}">${devToDMS(h.dev).text}</td></tr>`;
+    }
+    html += `</tbody></table></div></details>`;
+  }
+  return html;
+}
+
+// ---- Vue 3 : frise de vie (solaires au-dessus de l'axe, lunaires en dessous)
+function eclTimelineHtml(){
+  const L = lastEcl, hits = filteredHits(), vis = visibleEclipses();
+  const best = new Map();
+  for (const h of hits){ const cur = best.get(h.e); if (!cur || GROUP_ORD[h.t.group] > GROUP_ORD[cur]) best.set(h.e, h.t.group); }
+  const W = 1180, ML = 70, MR = 24, H = 270, AX = 112, span = L.ageMax;
+  const X = age => ML + (age / span) * (W - ML - MR);
+  const birthY = lastChart.input.y;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Frise des éclipses sur la vie" style="width:100%;min-width:900px;height:auto;display:block">`;
+  s += `<line x1="${ML}" y1="${AX}" x2="${W - MR}" y2="${AX}" style="stroke:var(--brass);stroke-width:1.4"/>`;
+  for (let a = 0; a <= span; a += 5){
+    const x = X(a), big = a % 10 === 0;
+    s += `<line x1="${x}" y1="${AX - (big ? 7 : 4)}" x2="${x}" y2="${AX + (big ? 7 : 4)}" style="stroke:var(--brass);stroke-width:1"/>`;
+    if (big){ s += `<line x1="${x}" y1="14" x2="${x}" y2="${H - 36}" style="stroke:var(--line-soft);stroke-width:1"/>`
+                 + `<text x="${x}" y="${H - 22}" text-anchor="middle" font-size="11" style="fill:var(--parch);font-family:var(--mono)">${a} ans</text>`
+                 + `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" style="fill:var(--muted);font-family:var(--mono)">${birthY + a}</text>`; }
+  }
+  s += `<text x="${ML - 10}" y="${AX - 40}" text-anchor="end" font-size="11" style="fill:var(--muted)">Solaires</text>`
+     + `<text x="${ML - 10}" y="${AX + 52}" text-anchor="end" font-size="11" style="fill:var(--muted)">Lunaires</text>`;
+  for (const e of vis){
+    const grp = best.get(e), col = grp ? GROUP_COL[grp] : '#C9BFBF';
+    const x = X(e.age), len = grp ? 34 : 14, dir = e.kind === 'S' ? -1 : 1;
+    const hs = L.byEcl.get(e) || [];
+    const tip = `${eclDate(e)} · ${eclLabel(e)} · ${fmtDM(e.lon).text} ${fmtDM(e.lon).sign}` + (hs.length ? '\n' + hs.map(h => `${aspGlyph(h.a)} ${h.t.name} ${devToDMS(h.dev).text}`).join('\n') : '');
+    s += `<g data-efocus="${e.idx}" style="cursor:pointer"><title>${tip}</title>`
+       + `<line x1="${x.toFixed(1)}" y1="${AX}" x2="${x.toFixed(1)}" y2="${AX + dir * len}" style="stroke:${col};stroke-width:${grp ? 1.6 : 1}"/>`
+       + `<circle cx="${x.toFixed(1)}" cy="${AX + dir * len}" r="${grp ? 3.6 : 2.4}" style="fill:${e.kind === 'S' ? col : '#fff'};stroke:${col};stroke-width:1.4"/></g>`;
+  }
+  s += `</svg>`;
+  const leg = [['part', 'contact avec une part'], ['planet', 'contact avec une planète / un nœud'], ['cusp', 'contact avec une cuspide']]
+    .map(([k, t]) => `<span class="it"><span class="ln" style="border-top:3px solid ${GROUP_COL[k]}"></span>${t}</span>`).join('')
+    + `<span class="it"><span class="ln" style="border-top:3px solid #C9BFBF"></span>sans contact</span>`
+    + `<span class="it note">● plein : solaire · ○ creux : lunaire · le plus haut niveau (part &gt; planète &gt; cuspide) colore l'éclipse · clic : voir sur la roue</span>`;
+  return `<p class="alm-note">Abscisse : âge (années) et année civile. ${vis.length} éclipses, ${best.size} avec contact selon les filtres.</p>`
+    + `<div class="ecl-scroll">${s}</div><div class="legend">${leg}</div>`;
+}
+
+// ---- Vue 4 : matrice points × années
+function eclMatrixHtml(){
+  const L = lastEcl, hits = filteredHits();
+  if (!hits.length) return `<div class="empty">Aucun contact avec ces filtres.</div>`;
+  const map = new Map();
+  for (const h of hits){ if (!map.has(h.t.key)) map.set(h.t.key, { t:h.t, byYear:new Map() }); const r = map.get(h.t.key);
+    const y = h.e.rev.year; if (!r.byYear.has(y)) r.byYear.set(y, []); r.byYear.get(y).push(h); }
+  const rows = [...map.values()].sort((a, b) => GROUP_ORD[a.t.group] - GROUP_ORD[b.t.group] || a.t.ord - b.t.ord);
+  const y0 = lastChart.input.y, y1 = y0 + L.ageMax, nY = y1 - y0 + 1;
+  const LW = 170, CW = 11, RH = 15, TOP = 34, W = LW + nY * CW + 10, H = TOP + rows.length * RH + 8;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Matrice des contacts" style="width:${W}px;max-width:none;height:${H}px;display:block">`;
+  for (let y = y0; y <= y1; y++){
+    const x = LW + (y - y0) * CW;
+    if (y % 5 === 0) s += `<line x1="${x + CW / 2}" y1="${TOP - 6}" x2="${x + CW / 2}" y2="${H - 6}" style="stroke:var(--line-soft);stroke-width:1"/>`;
+    if (y % 10 === 0) s += `<text x="${x + CW / 2}" y="${TOP - 12}" text-anchor="middle" font-size="10" style="fill:var(--muted);font-family:var(--mono)">${y}</text>`;
+  }
+  let lastG = null;
+  rows.forEach((r, i) => {
+    const yy = TOP + i * RH, col = GROUP_COL[r.t.group];
+    if (r.t.group !== lastG){ lastG = r.t.group; s += `<line x1="0" y1="${yy - 1}" x2="${W}" y2="${yy - 1}" style="stroke:var(--line);stroke-width:1"/>`; }
+    s += `<text x="${LW - 8}" y="${yy + RH / 2 + 1}" text-anchor="end" dominant-baseline="central" font-size="11" style="fill:var(--parch)">${r.t.name}</text>`;
+    for (const [y, hs] of r.byYear){
+      const dev = Math.min(...hs.map(h => h.dev)), op = (1 - 0.65 * dev / Math.max(eclUI.orb, 0.1)).toFixed(2);
+      const tip = hs.map(h => `${eclDate(h.e)} · ${eclLabel(h.e)} · ${aspGlyph(h.a)} ${devToDMS(h.dev).text}`).join('\n');
+      s += `<rect data-efocus="${hs[0].e.idx}" x="${LW + (y - y0) * CW + 1}" y="${yy + 1}" width="${CW - 2}" height="${RH - 2}" rx="2" style="fill:${col};opacity:${op};cursor:pointer"><title>${r.t.name}\n${tip}</title></rect>`;
+    }
+  });
+  s += `</svg>`;
+  return `<p class="alm-note">Une case = au moins un contact dans l'année civile ; plus elle est foncée, plus l'écart est serré. Survolez pour le détail, cliquez pour voir sur la roue.</p>`
+    + `<div class="ecl-scroll" style="max-height:640px;overflow:auto">${s}</div>`
+    + `<div class="legend"><span class="it"><span class="ln" style="border-top:3px solid ${GROUP_COL.planet}"></span>planètes / nœuds</span>`
+    + `<span class="it"><span class="ln" style="border-top:3px solid ${GROUP_COL.cusp}"></span>cuspides</span>`
+    + `<span class="it"><span class="ln" style="border-top:3px solid ${GROUP_COL.part}"></span>parts</span></div>`;
+}
+
+// ---- Vue 5 : roue (thème + éclipses d'une période)
+function eclWheelItems(){
+  const L = lastEcl;
+  if (eclUI.focus) return [eclUI.focus];
+  const jd0 = swe.julday(eclUI.wFrom, 1, 1, 0), jd1 = swe.julday(eclUI.wTo + 1, 1, 1, 0);
+  const hitSet = new Set(filteredHits().map(h => h.e));
+  return visibleEclipses().filter(e => e.jd >= jd0 && e.jd < jd1 && (!eclUI.wOnlyHits || hitSet.has(e)));
+}
+function eclRingSvg(h, items, focusHits){
+  const n = items.length; if (!n) return '';
+  const labels = n <= 40;
+  const disp = labels ? spreadCircular(items.map(e => e.lon), 9) : items.map(e => e.lon);
+  let s = '';
+  items.forEach((e, i) => {
+    const hs = lastEcl.byEcl.get(e) || [];
+    const col = hs.length ? 'var(--brass-bright)' : '#9A938F';
+    const [x, y] = h.pol(e.lon, 348);
+    const tip = `${eclDate(e)} — ${eclLabel(e)} — ${fmtDM(e.lon).text} ${fmtDM(e.lon).sign}` + (hs.length ? '\n' + hs.map(k => `${aspGlyph(k.a)} ${k.t.name} ${devToDMS(k.dev).text}`).join('\n') : '');
+    s += `<circle data-efocus="${e.idx}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hs.length ? 5.4 : 4.2}" style="cursor:pointer;fill:${e.kind === 'S' ? col : '#fff'};stroke:${col};stroke-width:1.8"><title>${tip}</title></circle>`;
+    if (labels){
+      s += h.seg(e.lon, 354, disp[i], 364, `stroke:${col};stroke-width:.9;opacity:.8`);
+      s += h.txt(disp[i], 384, `${zz(e.rev.day)}.${zz(e.rev.month)}.${String(e.rev.year).slice(2)}`, 10, `fill:${col};font-family:var(--mono)`);
+    }
+  });
+  for (const k of (focusHits || [])){
+    const p = h.pol(k.t.lon, 136), q = h.pol(k.e.lon, 342);
+    s += `<line x1="${q[0].toFixed(1)}" y1="${q[1].toFixed(1)}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" style="stroke:var(--brass-bright);stroke-width:1.4;stroke-dasharray:5 4;opacity:.9"/>`;
+  }
+  return s;
+}
+function eclWheelHtml(){
+  const L = lastEcl, items = eclWheelItems();
+  const focusHits = eclUI.focus ? (L.byEcl.get(eclUI.focus) || []) : [];
+  const partsSel = (eclUI.grpParts ? lastParts.parts.filter(p => eclUI.parts.has(p.n)) : []);
+  // le rendu SVG se fait après insertion du conteneur (voir plus bas)
+  setTimeout(() => {
+    if (!$('#wheelEcl')) return;
+    renderWheel(lastChart, { target:'#wheelEcl', noAspects:true, viewBox:'-110 -110 820 820',
+      extra:h => partsRingSvg(h, partsSel) + eclRingSvg(h, items, focusHits) });
+  }, 0);
+  let html = '';
+  if (eclUI.focus){
+    const e = eclUI.focus;
+    html += `<div class="dasha-now"><span class="dn-label">Éclipse sélectionnée</span><span class="dn-chain">${eclDate(e)} UT — ${eclLabel(e)}</span> `
+      + `<span class="dn-dates">${fmtDM(e.lon).text} ${fmtDM(e.lon).glyph} ${fmtDM(e.lon).sign} · âge ${e.age.toFixed(1)} · maison natale ${romanOf(e.houseP)}</span>`
+      + `<div style="margin-top:6px">${focusHits.length ? focusHits.map(k => `<span class="ctc"><span style="color:${aspColor(k.a)}">${aspGlyph(k.a)}</span> ${tgtGlyph(k.t)}${k.t.name} <span class="sign">${devToDMS(k.dev).text}</span></span>`).join('') : '<span class="sign">Aucun contact avec les points retenus.</span>'}</div>`
+      + `<div style="margin-top:8px"><button type="button" class="btn" id="eclUnfocus">Revenir à la période</button></div></div>`;
+  }
+  html += `<p class="alm-note">${items.length} éclipse(s) affichée(s) · points pleins : solaires, creux : lunaires · rouge : avec contact · vert (intérieur) : parts retenues, numérotées comme dans l'onglet Parts. `
+    + `${items.length > 40 ? 'Au-delà de 40 éclipses, les dates ne sont plus écrites sur la roue (infobulle au survol).' : ''}</p>`
+    + `<div class="wheel-wrap big" id="wheelEcl"></div>`;
+  if (items.length && items.length <= 80){
+    html += `<div class="section-label">Éclipses affichées</div><table><thead><tr><th>Date (UT)</th><th>Éclipse</th><th>Position</th><th>Contacts</th></tr></thead><tbody>`;
+    for (const e of items){
+      const hs = L.byEcl.get(e) || [], f = fmtDM(e.lon);
+      html += `<tr><td class="pos"><button class="linkbtn" data-efocus="${e.idx}" style="font-family:var(--mono);font-size:13px">${eclDate(e)}</button></td><td>${eclCell(e)}</td>`
+        + `<td class="pos">${f.text} <span class="sign">${f.glyph}</span></td>`
+        + `<td class="wrap">${hs.map(k => `<span class="ctc"><span style="color:${aspColor(k.a)}">${aspGlyph(k.a)}</span> ${tgtGlyph(k.t)}${k.t.name} <span class="sign">${devToDMS(k.dev).text}</span></span>`).join('') || '<span class="sign">—</span>'}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+  }
+  return html;
+}
+
+// ---- Événements de l'onglet Éclipses
+function eclRecompute(){ if (lastChart){ runEclipses(); refreshExportScope('eclipses'); } }
+$('#eclAge').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v >= 1){ eclUI.ageMax = v; eclRecompute(); } });
+$('#eclOrb').addEventListener('change', e => { const v = parseFloat(e.target.value); if (v >= 0){ eclUI.orb = v; eclRecompute(); } });
+$('#eclPen').addEventListener('change', e => { eclUI.penumbral = e.target.checked; eclRecompute(); });
+$('#eclGrpPlanets').addEventListener('change', e => { eclUI.grpPlanets = e.target.checked; eclRecompute(); });
+$('#eclGrpCusps').addEventListener('change', e => { eclUI.grpCusps = e.target.checked; eclRecompute(); });
+$('#eclGrpParts').addEventListener('change', e => { eclUI.grpParts = e.target.checked; eclRecompute(); });
+
+function buildEclPartPicker(){
+  const el = $('#eclPartPick'); el.innerHTML = '';
+  PARTS_DEF.forEach((d, i) => {
+    const lab = document.createElement('label'), cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.dataset.ep = i + 1; cb.checked = eclUI.parts.has(i + 1);
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(` ${i + 1}. ${d[0]}`)); el.appendChild(lab);
+  });
+}
+function syncEclPartCount(){ $('#eclPartCount').textContent = eclUI.parts.size; }
+buildEclPartPicker(); syncEclPartCount();
+$('#eclPartPick').addEventListener('change', e => {
+  const n = +e.target.dataset.ep; if (!n) return;
+  if (e.target.checked) eclUI.parts.add(n); else eclUI.parts.delete(n);
+  syncEclPartCount(); eclRecompute();
+});
+document.querySelectorAll('[data-ep-preset]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.epPreset;
+  eclUI.parts = k === 'herm' ? new Set(HERM_SET) : k === 'all' ? new Set(PARTS_DEF.map((d, i) => i + 1)) : new Set();
+  document.querySelectorAll('#eclPartPick input').forEach(cb => { cb.checked = eclUI.parts.has(+cb.dataset.ep); });
+  syncEclPartCount(); eclRecompute();
+}));
+
+// Vues et filtres
+document.querySelectorAll('#eclViews [data-eview]').forEach(b => b.addEventListener('click', () => { eclUI.view = b.dataset.eview; renderEclView(); }));
+[['#eclfType','fType'],['#eclfGroup','fGroup'],['#eclfAsp','fAsp'],['#eclfOrb','fOrb'],['#eclfSort','sort']].forEach(([sel, k]) =>
+  $(sel).addEventListener('change', e => { eclUI[k] = e.target.value; renderEclView(); }));
+$('#eclfText').addEventListener('input', e => { eclUI.fText = e.target.value.trim(); renderEclView(); });
+$('#eclWFrom').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v){ eclUI.wFrom = v; eclUI.focus = null; renderEclView(); } });
+$('#eclWTo').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v){ eclUI.wTo = v; eclUI.focus = null; renderEclView(); } });
+$('#eclWHits').addEventListener('change', e => { eclUI.wOnlyHits = e.target.checked; renderEclView(); });
+document.querySelectorAll('[data-wspan]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.wspan, y0 = lastChart.input.y, now = new Date().getFullYear();
+  if (k === 'life'){ eclUI.wFrom = y0; eclUI.wTo = y0 + lastEcl.ageMax; }
+  else { eclUI.wFrom = now; eclUI.wTo = now + parseInt(k, 10); }
+  $('#eclWFrom').value = eclUI.wFrom; $('#eclWTo').value = eclUI.wTo; eclUI.focus = null; renderEclView();
+}));
+$('#eclBody').addEventListener('click', e => {
+  const t = e.target.closest('[data-efocus]');
+  if (t){ eclUI.focus = lastEcl.all[+t.dataset.efocus] || null; if (eclUI.focus && !lastEcl.list.includes(eclUI.focus)) eclUI.focus = null; eclUI.view = 'wheel'; renderEclView(); return; }
+  if (e.target.id === 'eclUnfocus'){ eclUI.focus = null; renderEclView(); }
+});
+
+// --- Exports « Éclipses »
+function eclExportRows(){
+  return lastEcl.hits.map(h => ({ date:eclDate(h.e) + ' UT', age:+h.e.age.toFixed(2), eclipse:eclLabel(h.e), lon:h.e.lon, maison:romanOf(h.e.houseP),
+    aspect:aspName(h.a), point:h.t.name, groupe:GROUP_LAB[h.t.group], dev:h.dev }));
+}
+function eclipsesText(){
+  if (!lastEcl) return '(Éclipses non calculées.)';
+  const i = lastChart.input, rows = eclExportRows();
+  let out = `ÉCLIPSES ET CONTACTS AVEC LE THÈME NATAL\n`;
+  if (i.name) out += `${i.name}\n`;
+  out += `${zz(i.da)}/${zz(i.mo)}/${i.y} ${zz(i.hh)}:${zz(i.mi)} · âge 0 à ${lastEcl.ageMax} ans · orbe ${eclUI.orb}° (conjonction et opposition ; cuspides : conjonction)\n`;
+  out += `${lastEcl.list.length} éclipses (pénombrales ${eclUI.penumbral ? 'incluses' : 'exclues'}) · ${rows.length} contacts · ${lastEcl.targets.filter(t => t.group === 'part').length} parts retenues\n${'-'.repeat(78)}\n`;
+  for (const r of rows){
+    const f = fmtDM(r.lon);
+    out += `${r.date}  âge ${pad(r.age.toFixed(1), 5)} ${pad(r.eclipse, 22)} ${f.text} ${pad(f.sign, 11)} M${pad(r.maison, 5)} ${pad(r.aspect, 12)} ${pad(r.point, 22)} ${devToDMS(r.dev).text}\n`;
+  }
+  return out;
+}
+function eclipsesCsv(){
+  if (!lastEcl) return '(Éclipses non calculées.)';
+  const q = x => /[,"]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x;
+  const rows = [['Date_UT','Age','Eclipse','Longitude','Signe','Deg','Min','Maison_natale','Aspect','Point_du_theme','Groupe','Ecart_deg','Ecart_dm']];
+  for (const r of eclExportRows()){
+    const f = fmtDM(r.lon);
+    rows.push([r.date, r.age, r.eclipse, r.lon.toFixed(5), f.sign, f.d, f.m, r.maison, r.aspect, r.point, r.groupe, r.dev.toFixed(4), devToDMS(r.dev).text]);
+  }
+  return rows.map(r => r.map(q).join(',')).join('\n');
+}
+function eclipsesJson(){
+  if (!lastEcl) return '{}';
+  return JSON.stringify({
+    parametres:{ age_max:lastEcl.ageMax, orbe:eclUI.orb, penombrales:eclUI.penumbral, parts_retenues:lastEcl.targets.filter(t => t.group === 'part').map(t => t.name) },
+    eclipses: lastEcl.list.map(e => { const f = fmtDM(e.lon);
+      return { date_ut:eclDate(e), age:+e.age.toFixed(3), type:eclLabel(e), longitude:+e.lon.toFixed(5), signe:f.sign, deg:f.d, min:f.m, maison_natale:romanOf(e.houseP),
+        contacts:(lastEcl.byEcl.get(e) || []).map(h => ({ aspect:aspName(h.a), point:h.t.name, groupe:GROUP_LAB[h.t.group], ecart_deg:+h.dev.toFixed(4) })) }; })
+  }, null, 2);
+}
 
 // Au chargement : calculer directement le thème pré-rempli (données de naissance),
 // avec les transits du jour. Le bouton « Maintenant » reste disponible pour basculer sur le ciel actuel.
