@@ -594,7 +594,7 @@
 
       <section class="card" id="partsCard" aria-labelledby="pt-title" hidden>
         <h2 id="pt-title">Listing des parts</h2>
-        <p class="sub">75 parts d'après le listing du logiciel Olympia. Formule : <b>base + A − B</b>, positions en degrés et minutes, zodiaque tropical, maisons Placidus. Les aspects sont calculés avec les planètes, le Nœud Nord et les angles.</p>
+        <p class="sub">75 parts. Formule : <b>base + A − B</b>, positions en degrés et minutes, zodiaque tropical, maisons Placidus. Les aspects sont calculés avec les planètes, le Nœud Nord et les angles.</p>
         <div class="dasha-controls">
           <label>Formules de nuit
             <select id="partsNight">
@@ -604,7 +604,7 @@
           </label>
           <label>Maîtres de signes (R)
             <select id="partsRulers">
-              <option value="mod" selected>Modernes (comme Olympia)</option>
+              <option value="mod" selected>Modernes</option>
               <option value="trad">Traditionnels</option>
             </select>
           </label>
@@ -2646,7 +2646,7 @@ async function searchSerCity(){
 $('#serCityBtn').addEventListener('click', searchSerCity);
 $('#serCity').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); searchSerCity(); } });
 
-/* ===== Parts arabes : moteur (listing Olympia) ===== */
+/* ===== Parts arabes : moteur ===== */
 const PART_OPERANDS = ['ASC','MC','SUN','MOON','MER','VEN','MAR','JUP','SAT','URA','NEP','PLU','NN','SN','FORT','ESP','SYZ','D19',
   'C2','C3','C5','C7','C8','C9','C10','C12','R_ASC','R_SUN','R_C2','R_C3','R_C5','R_C8','R_C9','R_C10','R_C12'];
 // [nom, base, plus, moins, hermétique(inversion nocturne)]  — formule : base + plus − moins
@@ -2880,7 +2880,7 @@ function partsText(){
   if (!lastParts) return '(Parts non calculées.)';
   const r = lastParts, i = lastChart.input;
   const nightHerm = !r.isDay && partsUI.nightMode === 'herm';
-  let out = `PARTS ARABES — listing de ${r.parts.length} parts (d'après Olympia)\n`;
+  let out = `PARTS ARABES — listing de ${r.parts.length} parts\n`;
   if (i.name) out += `${i.name}\n`;
   out += `${zz(i.da)}/${zz(i.mo)}/${i.y}  ${zz(i.hh)}:${zz(i.mi)}  (UTC${i.tz >= 0 ? '+' : ''}${i.tz})\n`;
   out += `Thème ${r.isDay ? 'diurne' : 'nocturne'}${nightHerm ? ' — formules hermétiques inversées (↺)' : ''} · maîtres de signes ${partsUI.rulers === 'mod' ? 'modernes' : 'traditionnels'} · maisons Placidus\n${'-'.repeat(60)}\n`;
