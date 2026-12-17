@@ -242,6 +242,9 @@
   details.partpick > summary{ cursor:pointer; font-size:13.5px; color:var(--brass); font-weight:600; margin:4px 0 }
   #eclViews{ width:auto; display:inline-flex; flex-wrap:wrap }
   .dasha-controls[hidden]{ display:none }
+.aspbox{display:flex;flex-wrap:wrap;gap:6px 20px}
+.aspbox label.inl{ display:inline-flex; flex-direction:row; align-items:center; gap:7px; text-transform:none; letter-spacing:0; font-weight:400; font-size:13px; color:var(--parch); margin:0 }
+.aspbox label.inl input{ width:auto }
 </style>
 </head>
 <body>
@@ -612,6 +615,10 @@
             <input id="partsOrb" type="number" value="2" step="0.25" min="0" max="5" inputmode="decimal">
           </label>
         </div>
+        <details class="partpick">
+          <summary>Aspects recherchés</summary>
+          <div id="partsAspPick" style="margin:8px 0 4px"></div>
+        </details>
         <div id="partsInfo" class="dasha-moon"></div>
         <div id="partsBody"></div>
       </section>
@@ -641,7 +648,7 @@
     <div class="tabpanel" data-panel="eclipses" role="tabpanel" aria-labelledby="tab-eclipses" hidden>
       <section class="card" id="eclCard" aria-labelledby="ecl-title" hidden>
         <h2 id="ecl-title">Éclipses de la vie · contacts avec le thème natal</h2>
-        <p class="sub">Toutes les éclipses solaires et lunaires, de la naissance à l'âge choisi. Un contact : l'éclipse tombe à moins de l'orbe d'un point du thème, en conjonction ou en opposition. Pour les cuspides, la conjonction suffit (l'opposition d'une cuspide est la cuspide opposée). La position d'une éclipse est celle du Soleil (solaire) ou de la Lune (lunaire) à son maximum.</p>
+        <p class="sub">Toutes les éclipses solaires et lunaires, de la naissance à l'âge choisi. Un contact : l'éclipse tombe à moins de l'orbe d'un point du thème, selon les aspects cochés ci-dessous (par défaut conjonction et opposition). La position d'une éclipse est celle du Soleil (solaire) ou de la Lune (lunaire) à son maximum.</p>
         <div class="dasha-controls">
           <label>Jusqu'à l'âge de
             <input id="eclAge" type="number" value="90" min="1" max="150" step="1" inputmode="numeric">
@@ -656,6 +663,11 @@
           <label class="inl"><input type="checkbox" id="eclGrpCusps" checked> 12 cuspides</label>
           <label class="inl"><input type="checkbox" id="eclGrpParts" checked> Parts arabes</label>
         </div>
+        <details class="partpick" open>
+          <summary>Aspects recherchés</summary>
+          <div id="eclAspPick" style="margin:8px 0 4px"></div>
+          <p class="sub" style="margin:6px 0 0">Pour les cuspides, l'opposition n'est pas cherchée : elle revient à la conjonction avec la cuspide opposée (en Placidus).</p>
+        </details>
         <details class="partpick">
           <summary>Parts retenues pour les contacts (<span id="eclPartCount">7</span> sur 75)</summary>
           <div class="export-actions" style="margin:6px 0">
@@ -673,7 +685,6 @@
         <div class="seg" id="eclViews" role="group" aria-label="Présentation des éclipses">
           <button type="button" data-eview="table" aria-pressed="true" style="flex:0 0 auto;padding:9px 16px">Tableau</button>
           <button type="button" data-eview="point" aria-pressed="false" style="flex:0 0 auto;padding:9px 16px">Par point du thème</button>
-          <button type="button" data-eview="timeline" aria-pressed="false" style="flex:0 0 auto;padding:9px 16px">Frise de vie</button>
           <button type="button" data-eview="matrix" aria-pressed="false" style="flex:0 0 auto;padding:9px 16px">Matrice</button>
           <button type="button" data-eview="wheel" aria-pressed="false" style="flex:0 0 auto;padding:9px 16px">Roue</button>
         </div>
@@ -685,7 +696,7 @@
             <select id="eclfGroup"><option value="all">Tous</option><option value="planet">Planètes et nœud</option><option value="cusp">Cuspides</option><option value="part">Parts</option></select>
           </label>
           <label>Aspect
-            <select id="eclfAsp"><option value="all">Les deux</option><option value="0">Conjonction ☌</option><option value="180">Opposition ☍</option></select>
+            <select id="eclfAsp"><option value="all">Tous</option></select>
           </label>
           <label>Écart maximal
             <select id="eclfOrb"><option value="all">Orbe choisi</option><option value="0.5">0°30′</option><option value="1">1°</option><option value="1.5">1°30′</option></select>
@@ -2756,7 +2767,46 @@ const partFormula = p => `${partLabel(p.base)} + ${partLabel(p.plus)} − ${part
 
 /* ---------------------------------------------------------------- PARTS */
 const HERM_SET = [1, 2, 3, 4, 5, 6, 7];
-const partsUI = { nightMode:'herm', rulers:'mod', orb:2, wheel:new Set(HERM_SET) };
+
+/* ---- Aspects au choix (liste à cocher) ---- */
+const ASP_DEFS = [
+  { a:0,   name:'Conjonction',  glyph:'☌', color:'var(--brass)' },
+  { a:30,  name:'Semi-sextile', glyph:'⚺', color:'var(--muted)' },
+  { a:45,  name:'Semi-carré',   glyph:'∠', color:'var(--rust)' },
+  { a:60,  name:'Sextile',      glyph:'⚹', color:'var(--teal)' },
+  { a:90,  name:'Carré',        glyph:'□', color:'var(--rust)' },
+  { a:120, name:'Trigone',      glyph:'△', color:'var(--teal)' },
+  { a:135, name:'Sesqui-carré', glyph:'⚼', color:'var(--rust)' },
+  { a:180, name:'Opposition',   glyph:'☍', color:'var(--rust)' },
+];
+const ASP_BY = new Map(ASP_DEFS.map(d => [d.a, d]));
+const ASP_PRESETS = [
+  ['Conjonction + opposition', [0, 180]],
+  ['Majeurs (0 · 60 · 90 · 120 · 180)', [0, 60, 90, 120, 180]],
+  ['Traditionnels (0 · 30 · 60 · 90 · 120 · 180)', [0, 30, 60, 90, 120, 180]],
+  ['Multiples de 45° (0 · 45 · 90 · 135 · 180)', [0, 45, 90, 135, 180]],
+  ['Tous', ASP_DEFS.map(d => d.a)],
+];
+// Remplit `el` avec une liste de cases à cocher et des préréglages ; modifie `set` sur place.
+function buildAspPicker(el, set, onChange){
+  const sync = () => el.querySelectorAll('input[data-asp]').forEach(cb => { cb.checked = set.has(+cb.dataset.asp); });
+  el.innerHTML = `<div class="aspbox">${ASP_DEFS.map(d =>
+      `<label class="inl"><input type="checkbox" data-asp="${d.a}"> <span style="color:${d.color};font-family:var(--sym);font-size:16px">${d.glyph}</span> ${d.name} <span class="sign">${d.a}°</span></label>`).join('')}</div>`
+    + `<div class="export-actions" style="margin-top:8px">${ASP_PRESETS.map((p, i) => `<button type="button" class="btn" data-asp-preset="${i}">${p[0]}</button>`).join('')}</div>`;
+  sync();
+  el.addEventListener('change', e => {
+    const a = e.target.dataset && e.target.dataset.asp; if (a === undefined) return;
+    if (e.target.checked) set.add(+a); else set.delete(+a);
+    onChange();
+  });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-asp-preset]'); if (!b) return;
+    set.clear(); ASP_PRESETS[+b.dataset.aspPreset][1].forEach(x => set.add(x));
+    sync(); onChange();
+  });
+}
+const aspListTxt = set => [...set].sort((x, y) => x - y).map(a => ASP_BY.get(a).glyph + a + '°').join(' ');
+const partsUI = { nightMode:'herm', rulers:'mod', orb:2, wheel:new Set(HERM_SET), asp:new Set([0, 60, 90, 120, 180]) };
 let lastParts = null;
 
 // Points du thème avec lesquels on cherche les aspects d'une part : planètes, Nœud Nord, AS, MC.
@@ -2770,9 +2820,9 @@ function contactsOfLon(lon, pts, orb){
   const out = [];
   for (const t of pts){
     const d = angSep(lon, t.lon);
-    for (const asp of ASPECTS){
-      const dev = Math.abs(d - asp.angle);
-      if (dev <= orb){ out.push({ t, asp, dev }); break; }
+    for (const a of partsUI.asp){
+      const dev = Math.abs(d - a);
+      if (dev <= orb) out.push({ t, asp:ASP_BY.get(a), dev });
     }
   }
   out.sort((a, b) => a.dev - b.dev);
@@ -2870,6 +2920,7 @@ document.querySelectorAll('[data-pw-preset]').forEach(b => b.addEventListener('c
 }));
 $('#partsNight').addEventListener('change', e => { partsUI.nightMode = e.target.value; if (lastChart){ runParts(); runEclipses(); refreshExportScope('parts'); refreshExportScope('eclipses'); } });
 $('#partsRulers').addEventListener('change', e => { partsUI.rulers = e.target.value; if (lastChart){ runParts(); runEclipses(); refreshExportScope('parts'); refreshExportScope('eclipses'); } });
+buildAspPicker($('#partsAspPick'), partsUI.asp, () => { if (lastChart){ runParts(); refreshExportScope('parts'); } });
 $('#partsOrb').addEventListener('input', e => {
   const v = parseFloat(e.target.value); if (!(v >= 0)) return; partsUI.orb = v;
   if (lastChart){ runParts(); refreshExportScope('parts'); }
@@ -2915,7 +2966,7 @@ function partsJson(){
 
 /* ------------------------------------------------------------- ÉCLIPSES */
 const eclUI = { orb:2, ageMax:90, penumbral:true, grpPlanets:true, grpCusps:true, grpParts:true,
-  parts:new Set(HERM_SET), view:'table', fType:'all', fGroup:'all', fAsp:'all', fOrb:'all', fText:'', sort:'date',
+  parts:new Set(HERM_SET), asp:new Set([0, 180]), view:'table', fType:'all', fGroup:'all', fAsp:'all', fOrb:'all', fText:'', sort:'date',
   wFrom:null, wTo:null, wOnlyHits:true, focus:null };
 let lastEcl = null, eclCache = null;
 const GROUP_ORD = { planet:0, cusp:1, part:2 };
@@ -2948,15 +2999,15 @@ const eclDate = e => revToStr(e.rev);
 function buildEclTargets(){
   const c = lastChart, T = []; let ord = 0;
   if (eclUI.grpPlanets){
-    c.bodies.slice(0, 10).forEach(b => T.push({ group:'planet', name:shortName(b.name), glyph:b.glyph, lon:b.lon, asp:[0, 180], ord:ord++ }));
-    T.push({ group:'planet', name:'Nœud Nord', glyph:'☊', lon:c.bodies[10].lon, asp:[0, 180], ord:ord++ });
+    c.bodies.slice(0, 10).forEach(b => T.push({ group:'planet', name:shortName(b.name), glyph:b.glyph, lon:b.lon, asp:[...eclUI.asp], ord:ord++ }));
+    T.push({ group:'planet', name:'Nœud Nord', glyph:'☊', lon:c.bodies[10].lon, asp:[...eclUI.asp], ord:ord++ });
   }
   if (eclUI.grpCusps){
     const ax = { 0:' (AS)', 3:' (FC)', 6:' (DS)', 9:' (MC)' };
-    c.cuspsP.forEach((x, i) => T.push({ group:'cusp', name:'Cuspide ' + HOUSE_ROMAN[i] + (ax[i] || ''), glyph:HOUSE_ROMAN[i], lon:x, asp:[0], ord:ord++ }));
+    c.cuspsP.forEach((x, i) => T.push({ group:'cusp', name:'Cuspide ' + HOUSE_ROMAN[i] + (ax[i] || ''), glyph:HOUSE_ROMAN[i], lon:x, asp:[...eclUI.asp].filter(a => a !== 180), ord:ord++ }));
   }
   if (eclUI.grpParts && lastParts){
-    lastParts.parts.filter(p => eclUI.parts.has(p.n)).forEach(p => T.push({ group:'part', name:p.name, glyph:'⊗', n:p.n, lon:p.lon, asp:[0, 180], ord:ord++ }));
+    lastParts.parts.filter(p => eclUI.parts.has(p.n)).forEach(p => T.push({ group:'part', name:p.name, glyph:'⊗', n:p.n, lon:p.lon, asp:[...eclUI.asp], ord:ord++ }));
   }
   T.forEach(t => { t.key = t.group + ':' + t.name; });
   return T;
@@ -2974,7 +3025,7 @@ function runEclipses(){
     for (const t of targets){
       const d = angSep(e.lon, t.lon);
       for (const a of t.asp){
-        const dev = a === 0 ? d : 180 - d;
+        const dev = Math.abs(d - a);
         if (dev <= eclUI.orb) hits.push({ e, t, a, dev });
       }
     }
@@ -2986,6 +3037,10 @@ function runEclipses(){
     if (!byTarget.has(h.t.key)) byTarget.set(h.t.key, []); byTarget.get(h.t.key).push(h);
   }
   lastEcl = { list, all, targets, hits, byEcl, byTarget, ageMax };
+  if (eclUI.fAsp !== 'all' && !eclUI.asp.has(+eclUI.fAsp)) eclUI.fAsp = 'all';
+  $('#eclfAsp').innerHTML = '<option value="all">Tous</option>' + [...eclUI.asp].sort((x, y) => x - y)
+    .map(a => `<option value="${a}">${ASP_BY.get(a).name} ${ASP_BY.get(a).glyph} ${a}°</option>`).join('');
+  $('#eclfAsp').value = eclUI.fAsp;
   if (eclUI.wFrom == null){ const y = new Date().getFullYear(); eclUI.wFrom = y; eclUI.wTo = y + 2; $('#eclWFrom').value = y; $('#eclWTo').value = y + 2; }
   if (eclUI.focus) eclUI.focus = list.find(e => e.jd === eclUI.focus.jd) || null;
   renderEclSummary();
@@ -3002,7 +3057,7 @@ function renderEclSummary(){
   $('#eclSummary').innerHTML =
     `<b>${L.list.length}</b> éclipses de la naissance (${zz(i.da)}/${zz(i.mo)}/${i.y}) à l'âge de ${L.ageMax} ans : `
     + `${S} solaires, ${M} lunaires${pen ? ` (dont ${pen} pénombrales)` : ''}. `
-    + `Avec un orbe de ${eclUI.orb}° : <b>${L.hits.length}</b> contacts répartis sur ${nc} éclipses — `
+    + `Avec un orbe de ${eclUI.orb}° (aspects ${aspListTxt(eclUI.asp)}) : <b>${L.hits.length}</b> contacts répartis sur ${nc} éclipses — `
     + `${g('planet')} aux planètes et nœuds, ${g('cusp')} aux cuspides, ${g('part')} aux parts (${L.targets.filter(t => t.group === 'part').length} parts retenues).`;
 }
 
@@ -3022,9 +3077,9 @@ function filteredHits(){
   else if (U.sort === 'point') h = h.slice().sort((a, b) => GROUP_ORD[a.t.group] - GROUP_ORD[b.t.group] || a.t.ord - b.t.ord || a.e.jd - b.e.jd);
   return h;
 }
-const aspGlyph = a => a === 0 ? '☌' : '☍';
-const aspColor = a => a === 0 ? 'var(--brass)' : 'var(--rust)';
-const aspName = a => a === 0 ? 'Conjonction' : 'Opposition';
+const aspGlyph = a => ASP_BY.get(a).glyph;
+const aspColor = a => ASP_BY.get(a).color;
+const aspName = a => ASP_BY.get(a).name;
 const tgtGlyph = t => `<span class="body-glyph" style="margin:0 3px 0 0;${t.group === 'cusp' ? 'font-family:var(--mono);font-size:12px;color:var(--brass-bright)' : t.group === 'part' ? 'color:var(--teal)' : ''}">${t.glyph}</span>`;
 const eclCell = e => `<span style="color:${e.kind === 'S' ? 'var(--brass)' : 'var(--muted)'};font-family:var(--sym)">${e.kind === 'S' ? '☉' : '☽'}</span> ${eclLabel(e)}`;
 
@@ -3036,7 +3091,6 @@ function renderEclView(){
   let html = '';
   if (v === 'table') html = eclTableHtml();
   else if (v === 'point') html = eclByPointHtml();
-  else if (v === 'timeline') html = eclTimelineHtml();
   else if (v === 'matrix') html = eclMatrixHtml();
   else if (v === 'wheel') html = eclWheelHtml();
   $('#eclBody').innerHTML = html;
@@ -3093,44 +3147,7 @@ function eclByPointHtml(){
   return html;
 }
 
-// ---- Vue 3 : frise de vie (solaires au-dessus de l'axe, lunaires en dessous)
-function eclTimelineHtml(){
-  const L = lastEcl, hits = filteredHits(), vis = visibleEclipses();
-  const best = new Map();
-  for (const h of hits){ const cur = best.get(h.e); if (!cur || GROUP_ORD[h.t.group] > GROUP_ORD[cur]) best.set(h.e, h.t.group); }
-  const W = 1180, ML = 70, MR = 24, H = 270, AX = 112, span = L.ageMax;
-  const X = age => ML + (age / span) * (W - ML - MR);
-  const birthY = lastChart.input.y;
-  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Frise des éclipses sur la vie" style="width:100%;min-width:900px;height:auto;display:block">`;
-  s += `<line x1="${ML}" y1="${AX}" x2="${W - MR}" y2="${AX}" style="stroke:var(--brass);stroke-width:1.4"/>`;
-  for (let a = 0; a <= span; a += 5){
-    const x = X(a), big = a % 10 === 0;
-    s += `<line x1="${x}" y1="${AX - (big ? 7 : 4)}" x2="${x}" y2="${AX + (big ? 7 : 4)}" style="stroke:var(--brass);stroke-width:1"/>`;
-    if (big){ s += `<line x1="${x}" y1="14" x2="${x}" y2="${H - 36}" style="stroke:var(--line-soft);stroke-width:1"/>`
-                 + `<text x="${x}" y="${H - 22}" text-anchor="middle" font-size="11" style="fill:var(--parch);font-family:var(--mono)">${a} ans</text>`
-                 + `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" style="fill:var(--muted);font-family:var(--mono)">${birthY + a}</text>`; }
-  }
-  s += `<text x="${ML - 10}" y="${AX - 40}" text-anchor="end" font-size="11" style="fill:var(--muted)">Solaires</text>`
-     + `<text x="${ML - 10}" y="${AX + 52}" text-anchor="end" font-size="11" style="fill:var(--muted)">Lunaires</text>`;
-  for (const e of vis){
-    const grp = best.get(e), col = grp ? GROUP_COL[grp] : '#C9BFBF';
-    const x = X(e.age), len = grp ? 34 : 14, dir = e.kind === 'S' ? -1 : 1;
-    const hs = L.byEcl.get(e) || [];
-    const tip = `${eclDate(e)} · ${eclLabel(e)} · ${fmtDM(e.lon).text} ${fmtDM(e.lon).sign}` + (hs.length ? '\n' + hs.map(h => `${aspGlyph(h.a)} ${h.t.name} ${devToDMS(h.dev).text}`).join('\n') : '');
-    s += `<g data-efocus="${e.idx}" style="cursor:pointer"><title>${tip}</title>`
-       + `<line x1="${x.toFixed(1)}" y1="${AX}" x2="${x.toFixed(1)}" y2="${AX + dir * len}" style="stroke:${col};stroke-width:${grp ? 1.6 : 1}"/>`
-       + `<circle cx="${x.toFixed(1)}" cy="${AX + dir * len}" r="${grp ? 3.6 : 2.4}" style="fill:${e.kind === 'S' ? col : '#fff'};stroke:${col};stroke-width:1.4"/></g>`;
-  }
-  s += `</svg>`;
-  const leg = [['part', 'contact avec une part'], ['planet', 'contact avec une planète / un nœud'], ['cusp', 'contact avec une cuspide']]
-    .map(([k, t]) => `<span class="it"><span class="ln" style="border-top:3px solid ${GROUP_COL[k]}"></span>${t}</span>`).join('')
-    + `<span class="it"><span class="ln" style="border-top:3px solid #C9BFBF"></span>sans contact</span>`
-    + `<span class="it note">● plein : solaire · ○ creux : lunaire · le plus haut niveau (part &gt; planète &gt; cuspide) colore l'éclipse · clic : voir sur la roue</span>`;
-  return `<p class="alm-note">Abscisse : âge (années) et année civile. ${vis.length} éclipses, ${best.size} avec contact selon les filtres.</p>`
-    + `<div class="ecl-scroll">${s}</div><div class="legend">${leg}</div>`;
-}
-
-// ---- Vue 4 : matrice points × années
+// ---- Vue 3 : matrice points × années
 function eclMatrixHtml(){
   const L = lastEcl, hits = filteredHits();
   if (!hits.length) return `<div class="empty">Aucun contact avec ces filtres.</div>`;
@@ -3165,7 +3182,7 @@ function eclMatrixHtml(){
     + `<span class="it"><span class="ln" style="border-top:3px solid ${GROUP_COL.part}"></span>parts</span></div>`;
 }
 
-// ---- Vue 5 : roue (thème + éclipses d'une période)
+// ---- Vue 4 : roue (thème + éclipses d'une période)
 function eclWheelItems(){
   const L = lastEcl;
   if (eclUI.focus) return [eclUI.focus];
@@ -3233,6 +3250,7 @@ function eclWheelHtml(){
 function eclRecompute(){ if (lastChart){ runEclipses(); refreshExportScope('eclipses'); } }
 $('#eclAge').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v >= 1){ eclUI.ageMax = v; eclRecompute(); } });
 $('#eclOrb').addEventListener('change', e => { const v = parseFloat(e.target.value); if (v >= 0){ eclUI.orb = v; eclRecompute(); } });
+buildAspPicker($('#eclAspPick'), eclUI.asp, () => eclRecompute());
 $('#eclPen').addEventListener('change', e => { eclUI.penumbral = e.target.checked; eclRecompute(); });
 $('#eclGrpPlanets').addEventListener('change', e => { eclUI.grpPlanets = e.target.checked; eclRecompute(); });
 $('#eclGrpCusps').addEventListener('change', e => { eclUI.grpCusps = e.target.checked; eclRecompute(); });
