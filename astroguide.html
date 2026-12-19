@@ -245,6 +245,26 @@
 .aspbox{display:flex;flex-wrap:wrap;gap:6px 20px}
 .aspbox label.inl{ display:inline-flex; flex-direction:row; align-items:center; gap:7px; text-transform:none; letter-spacing:0; font-weight:400; font-size:13px; color:var(--parch); margin:0 }
 .aspbox label.inl input{ width:auto }
+
+  /* ---- Zodiacal Releasing ---- */
+  .zr-tree details > summary{ flex-wrap:wrap; row-gap:2px }
+  .zr-sign{ font-family:var(--sym); color:var(--brass); font-size:15px; width:1.3em; text-align:center; display:inline-block }
+  .zr-signname{ min-width:96px }
+  .zr-planet{ color:var(--muted); font-size:12.5px; font-family:var(--ui); font-weight:400; min-width:88px }
+  .zr-pg{ font-family:var(--sym); color:var(--brass) }
+  .zr-badge{ display:inline-block; font-family:var(--ui); font-size:10.5px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; padding:1px 8px; border-radius:999px; line-height:1.5 }
+  .zr-peak{ background:#F7E9EA; color:var(--brass); border:1px solid var(--brass) }
+  .zr-lb{ background:#E7F2EC; color:var(--teal); border:1px solid var(--teal) }
+  .zr-part{ color:var(--muted); font-style:italic; font-size:11.5px; font-family:var(--ui); font-weight:400 }
+  .zr-row{ flex-wrap:wrap; row-gap:2px }
+  .zr-lv{ display:inline-block; min-width:26px; font-family:var(--mono); font-size:11px; font-weight:600; color:var(--brass) }
+  .zr-nowline{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding:2px 0 }
+  .zr-legend{ display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; margin:0 0 14px; font-size:12px; color:var(--muted) }
+  .zr-help h3{ font-family:var(--display); font-size:16px; margin:20px 0 6px }
+  .zr-help p, .zr-help li{ font-size:13.5px; color:var(--parch); max-width:78ch }
+  .zr-help ul{ margin:6px 0 0; padding-left:20px }
+  .zr-help .tbl{ font-family:var(--ui); font-size:12.5px; color:var(--muted) }
 </style>
 </head>
 <body>
@@ -325,6 +345,7 @@
       <button class="tab" id="tab-vedic" data-tab="vedic" type="button" role="tab" aria-selected="false">Védique</button>
       <button class="tab" id="tab-parts" data-tab="parts" type="button" role="tab" aria-selected="false">Parts</button>
       <button class="tab" id="tab-eclipses" data-tab="eclipses" type="button" role="tab" aria-selected="false">Éclipses</button>
+      <button class="tab" id="tab-zr" data-tab="zr" type="button" role="tab" aria-selected="false">Zodiacal Releasing</button>
     </div>
 
     <div class="tabpanel" data-panel="theme" role="tabpanel" aria-labelledby="tab-theme">
@@ -743,6 +764,92 @@
         </div>
       </section>
     </div>
+
+    <div class="tabpanel" data-panel="zr" role="tabpanel" aria-labelledby="tab-zr" hidden>
+      <section class="card" id="zrCard" aria-labelledby="zr-title" hidden>
+        <h2 id="zr-title">Zodiacal Releasing</h2>
+        <p class="sub">Technique hellénistique de Vettius Valens : la vie se découpe en chapitres dont les maîtres sont les planètes gouvernant les signes, à partir du signe d'un Lot. Quatre niveaux emboîtés (L1 à L4), calculés depuis le thème natal ci-dessus.</p>
+        <div class="dasha-controls">
+          <label>Lot de départ
+            <select id="zrLot">
+              <option value="fortune" selected>Part de Fortune (Tyche) · corps, circonstances</option>
+              <option value="spirit">Part d'Esprit (Daimôn) · action, intention</option>
+            </select>
+          </label>
+          <label>Jusqu'à l'âge de
+            <input id="zrAge" type="number" value="100" min="1" max="300" step="1" inputmode="numeric">
+          </label>
+        </div>
+        <div id="zrLotInfo" class="dasha-moon"></div>
+        <div id="zrNow" class="dasha-now"></div>
+        <div class="zr-legend">
+          <span><span class="zr-badge zr-peak">Pic</span> sous-période en angle (I, IV, VII, X) du signe du Lot</span>
+          <span><span class="zr-badge zr-lb">Dénouement du lien</span> saut au signe opposé</span>
+          <span><span class="zr-part">partielle</span> tronquée par la fin de la période parente</span>
+        </div>
+        <div id="zrBody" class="zr-tree"></div>
+        <p class="hint" style="margin-top:12px">Dépliez une période pour voir ses sous-périodes : L1 → L2 → L3 → L4. Les périodes en cours aujourd'hui sont surlignées et dépliées jusqu'au niveau 2. Dates en temps universel (UT).</p>
+      </section>
+
+      <section class="card zr-help" id="zrHelpCard">
+        <h2>Comprendre le Zodiacal Releasing</h2>
+        <p class="sub" style="margin-bottom:4px">Dans les textes grecs, la technique s'appelle <i>aphesis</i> (« relâchement ») ; on parle aussi de périodes aphétiques zodiacales.</p>
+
+        <h3>Le principe</h3>
+        <p>On choisit un Lot, la Fortune ou l'Esprit. Seul son <b>signe</b> compte, pas son degré. Ce signe ouvre la première période de la vie ; le suivant dans l'ordre du zodiaque prend la relève, et ainsi de suite. Chaque signe dure les « années mineures » de son maître, et la période est colorée par ce maître et par la place de son signe dans le thème.</p>
+
+        <h3>Durée de chaque signe</h3>
+        <p class="tbl">Bélier et Scorpion (Mars) 15 · Taureau et Balance (Vénus) 8 · Gémeaux et Vierge (Mercure) 20 · Cancer (Lune) 25 · Lion (Soleil) 19 · Sagittaire et Poissons (Jupiter) 12 · Capricorne (Saturne) 27 · Verseau (Saturne) 30. Total d'un tour complet du zodiaque : 211 ans.</p>
+
+        <h3>Quatre niveaux emboîtés</h3>
+        <ul>
+          <li><b>L1</b> : les grandes périodes, en années (année de 365,25 jours).</li>
+          <li><b>L2</b> : mêmes nombres, mais en <b>mois de 30 jours</b>. Une période L1 se subdivise en L2 en repartant de son propre signe.</li>
+          <li><b>L3</b> : mêmes nombres en jours, à raison de <b>2,5 jours</b> par unité.</li>
+          <li><b>L4</b> : mêmes nombres en heures, à raison de <b>5 heures</b> par unité.</li>
+        </ul>
+        <p>Chaque niveau repart du signe de la période qui le contient. Les sous-périodes ne sont pas ajustées à la durée du parent : quand le parent prend fin, la sous-période en cours est coupée net (« partielle »).</p>
+
+        <h3>Pics</h3>
+        <p>Une sous-période est un <b>pic</b> lorsque son signe est en angle par rapport au signe du Lot : en 1<sup>re</sup>, 4<sup>e</sup>, 7<sup>e</sup> ou 10<sup>e</sup> place. La 10<sup>e</sup> est traditionnellement la plus marquante. Ce sont des temps de plus grande visibilité et d'activité dans les domaines que le Lot représente.</p>
+
+        <h3>Dénouement du lien</h3>
+        <p>Si le parent dure assez longtemps pour que la suite des sous-périodes ait parcouru les douze signes, elle ne boucle pas sur son signe de départ : elle saute au <b>signe opposé</b>. Ce passage, souvent appelé « loosing of the bond », marque un tournant dans le récit de la période.</p>
+
+        <h3>Fortune ou Esprit ?</h3>
+        <p>Le Lot de Fortune parle du corps, de la santé, des ressources et des circonstances qui nous arrivent. Le Lot d'Esprit parle de la vie mentale, des intentions, des choix et de l'action. On les lit côte à côte, et avec les autres techniques : profections, révolutions solaires, transits. Quand plusieurs techniques désignent la même période, la convergence est plus parlante.</p>
+        <p class="hint">Les Lots sont calculés avec la formule hellénistique sensible à la secte : de jour, Fortune = Asc + Lune − Soleil et Esprit = Asc + Soleil − Lune ; de nuit, on inverse.</p>
+      </section>
+
+      <section class="card export-block" id="export-zr">
+        <div class="export-head">
+          <div>
+            <h2 style="margin-bottom:2px">Export</h2>
+            <p class="sub" style="margin:0">Les périodes du Zodiacal Releasing, jusqu'au niveau choisi.</p>
+          </div>
+          <div class="export-actions">
+            <label class="inl" style="display:flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0;margin:0;font-size:13px;color:var(--parch)">Niveaux
+              <select id="zrExpDepth" style="width:auto;padding:7px 10px;font-family:var(--ui);font-size:13px">
+                <option value="1">L1</option>
+                <option value="2" selected>L1 à L2</option>
+                <option value="3">L1 à L3</option>
+                <option value="4">L1 à L4 (long)</option>
+              </select>
+            </label>
+            <div class="seg" data-seg="zr" role="group" aria-label="Format d'export" style="width:auto">
+              <button type="button" data-fmt="txt" aria-pressed="true" style="flex:0 0 auto;padding:8px 14px">Texte</button>
+              <button type="button" data-fmt="csv" aria-pressed="false" style="flex:0 0 auto;padding:8px 14px">CSV</button>
+              <button type="button" data-fmt="json" aria-pressed="false" style="flex:0 0 auto;padding:8px 14px">JSON</button>
+            </div>
+          </div>
+        </div>
+        <pre></pre>
+        <div class="export-actions" style="margin-top:14px">
+          <button class="btn" data-copy="zr">Copier</button>
+          <button class="btn" data-dl="zr">Télécharger</button>
+        </div>
+      </section>
+    </div>
   </div><!-- /.results-full -->
 
   <footer>
@@ -883,7 +990,7 @@ function dignityLords(lon, isDay){
 
 /* ---------- État ---------- */
 let swe = null, ready = false;
-const exportFmt = { theme:'txt', prev:'txt', vedic:'txt', parts:'txt', eclipses:'txt' };
+const exportFmt = { theme:'txt', prev:'txt', vedic:'txt', parts:'txt', eclipses:'txt', zr:'txt' };
 let lastChart = null;  // dernier thème calculé (pour l'export)
 let lastTransits = null;  // derniers transits calculés
 let lastReturn = null;  // dernière révolution solaire calculée
@@ -2004,13 +2111,14 @@ function exportContent(scope){
   if (scope === 'vedic') return f === 'csv' ? dashaCsv() : f === 'json' ? dashaJson() : dashaText();
   if (scope === 'parts') return f === 'csv' ? partsCsv() : f === 'json' ? partsJson() : partsText();
   if (scope === 'eclipses') return f === 'csv' ? eclipsesCsv() : f === 'json' ? eclipsesJson() : eclipsesText();
+  if (scope === 'zr') return f === 'csv' ? zrCsv() : f === 'json' ? zrJson() : zrText();
   return '';
 }
 function refreshExportScope(scope){
   const blk = document.getElementById('export-' + scope); if (!blk) return;
   const pre = blk.querySelector('pre'); if (pre) pre.textContent = exportContent(scope);
 }
-function refreshAllExports(){ ['theme','prev','vedic','parts','eclipses'].forEach(refreshExportScope); }
+function refreshAllExports(){ ['theme','prev','vedic','parts','eclipses','zr'].forEach(refreshExportScope); }
 
 /* ========== Vimshottari Dasha (astrologie védique, sidéral Lahiri) ==========
    Lune sidérale -> nakshatra -> seigneur de départ -> solde de la 1re Mahadasha,
@@ -2203,6 +2311,8 @@ $('#calc').addEventListener('click', () => {
     catch (e){ /* le Dasha ne doit jamais masquer le thème natal */ console.error(e); }
     try { runParts(); runEclipses(); }
     catch (e){ /* les parts et éclipses ne doivent jamais masquer le thème natal */ console.error(e); }
+    try { runZR(); }
+    catch (e){ /* le Zodiacal Releasing ne doit jamais masquer le thème natal */ console.error(e); }
     $('#resultsArea').hidden = false;
     // Transits : par défaut, le ciel du moment. On ne calcule que si les champs sont valides.
     if (!$('#trDate').value || !$('#trTime').value) fillTransitNow();
@@ -2396,12 +2506,13 @@ function clearForm(){
   ['#rsCityResults','#serCityResults'].forEach(sel => { $(sel).hidden = true; $(sel).innerHTML = ''; });
   // Résultats
   lastChart = lastTransits = lastReturn = lastDasha = lastSeries = null;
+  lastZR = null; zrNodes.length = 0;
   lastParts = lastEcl = null; eclCache = null; eclUI.focus = null; eclUI.wFrom = null; eclUI.wTo = null;
   ['#wheel','#dignitiesBody','#aspectsBody','#transitsBody','#returnBody','#seriesBody',
-   '#dashaMoon','#dashaNow','#dashaBody','#wheelParts','#partsBody','#partsInfo','#eclSummary','#eclBody'].forEach(sel => { $(sel).innerHTML = ''; });
+   '#dashaMoon','#dashaNow','#dashaBody','#wheelParts','#partsBody','#partsInfo','#eclSummary','#eclBody','#zrLotInfo','#zrNow','#zrBody'].forEach(sel => { $(sel).innerHTML = ''; });
   $('#results').innerHTML = '<div class="empty">Renseignez les données puis lancez le calcul.</div>';
   ['#wheelCard','#dignitiesCard','#aspectsCard','#dashaCard','#transitsCard','#returnCard','#seriesCard',
-   '#partsCard','#partsWheelCard','#eclCard','#eclViewCard','#resultsArea'].forEach(sel => { $(sel).hidden = true; });
+   '#partsCard','#partsWheelCard','#eclCard','#eclViewCard','#zrCard','#resultsArea'].forEach(sel => { $(sel).hidden = true; });
   $('#serDlLong').disabled = true; $('#serDlWide').disabled = true;
   document.querySelectorAll('.export-block pre').forEach(pre => { pre.textContent = ''; });
   selectTab('theme');
@@ -3335,6 +3446,201 @@ function eclipsesJson(){
         contacts:(lastEcl.byEcl.get(e) || []).map(h => ({ aspect:aspName(h.a), point:h.t.name, groupe:GROUP_LAB[h.t.group], ecart_deg:+h.dev.toFixed(4) })) }; })
   }, null, 2);
 }
+
+/* ====================================================================
+   ZODIACAL RELEASING  (onglet « Zodiacal Releasing »)
+   Technique de Vettius Valens (Anthologie IV). Départ au signe d'un Lot (seul le signe compte).
+   L1 : années mineures (année de 365,25 j) · L2 : mêmes nombres en mois de 30 j ·
+   L3 : 2,5 j par unité · L4 : 5 h par unité. Chaque niveau repart du signe du parent ;
+   la dernière sous-période est tronquée (« partielle ») ; après 12 signes, saut au signe
+   opposé à celui de départ (dénouement du lien). Pic = signe en angle (I, IV, VII, X) du Lot.
+   Les niveaux 2 à 4 sont calculés à la demande (au dépliage).
+   ==================================================================== */
+const ZR_YEARS = [15,8,20,25,19,20,8,15,12,27,30,12];                      // années mineures, Bélier..Poissons
+const ZR_LORD  = ['Mars','Vénus','Mercure','Lune','Soleil','Mercure','Vénus','Mars','Jupiter','Saturne','Saturne','Jupiter'];
+const ZR_LORD_GLYPH = { 'Mars':'♂', 'Vénus':'♀', 'Mercure':'☿', 'Lune':'☽', 'Soleil':'☉', 'Jupiter':'♃', 'Saturne':'♄' };
+const ZR_UNIT_DAYS = [365.25, 30, 2.5, 5 / 24];                            // durée d'une unité aux niveaux L1..L4
+const ZR_YEARDAYS = 365.25;
+const zrUI = { lot:'fortune', ageMax:100, expDepth:2 };
+let lastZR = null;
+const zrNodes = [];
+
+// Sous-périodes d'un nœud (niveau 1..3) : niveau suivant, depuis le signe du nœud.
+function zrChildren(node, lotSign){
+  const lvl = node.level + 1, out = [];
+  let sign = node.sign, cycleStart = node.sign, count = 0, t = node.start, lb = false;
+  while (t < node.end - 1e-9){
+    if (count === 12){                                   // douze signes parcourus, le parent dure encore
+      cycleStart = (cycleStart + 6) % 12; sign = cycleStart; count = 0; lb = true;
+    }
+    const len = ZR_YEARS[sign] * ZR_UNIT_DAYS[lvl - 1];
+    const e = t + len, partial = e > node.end + 1e-9;
+    out.push({ level:lvl, sign, lord:ZR_LORD[sign], start:t, end: partial ? node.end : e, partial, lb,
+               peak: [0,3,6,9].includes(((sign - lotSign) % 12 + 12) % 12) });
+    lb = false; t = e; sign = (sign + 1) % 12; count++;
+  }
+  return out;
+}
+// Niveau 1 : depuis le signe du Lot, jusqu'à couvrir l'âge ageMax.
+function zrLevel1(lotSign, birthJd, ageMax){
+  const out = []; let t = birthJd, sign = lotSign;
+  while ((t - birthJd) / ZR_YEARDAYS < ageMax){
+    const e = t + ZR_YEARS[sign] * ZR_YEARDAYS;
+    out.push({ level:1, sign, lord:ZR_LORD[sign], start:t, end:e, partial:false, lb:false, peak:false });
+    t = e; sign = (sign + 1) % 12;
+  }
+  return out;
+}
+function zrLotLon(kind){
+  const c = lastChart, sun = c.bodies[0].lon, moon = c.bodies[1].lon;
+  if (kind === 'fortune') return c.fortune.lon;
+  return norm360(c.isDay ? c.asc + sun - moon : c.asc + moon - sun);   // Esprit : formule inverse de la Fortune
+}
+function zrNowJd(){
+  const d = new Date();
+  return swe.julday(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(),
+                    d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600);
+}
+
+// ---- Formats
+function zrDate(jd, level){
+  jd += 0.5 / 1440;                                      // arrondi à la minute
+  let s = fmtDasha(jd);
+  if (level === 4){ const fr = (jd + 0.5) - Math.floor(jd + 0.5), m = Math.floor(fr * 1440); s += ` ${zz(Math.floor(m / 60))}:${zz(m % 60)}`; }
+  return s;
+}
+const zrNum = v => String(Math.round(v * 10) / 10).replace('.', ',');
+function zrDur(n){                                       // [valeur, unité] dans l'unité propre du niveau
+  const d = n.end - n.start;
+  return [[d / 365.25, 'ans'], [d / 30, 'mois'], [d, 'j'], [d * 24, 'h']][n.level - 1];
+}
+const zrDurTxt = n => { const [v, u] = zrDur(n); return `${zrNum(v)} ${u}`; };
+const zrAge = jd => (jd - lastZR.birthJd) / ZR_YEARDAYS;
+
+function zrLabel(n){
+  const peak = n.peak ? '<span class="zr-badge zr-peak" title="Pic : signe en angle (I, IV, VII, X) du signe du Lot">Pic</span>' : '';
+  const lb = n.lb ? '<span class="zr-badge zr-lb" title="Dénouement du lien : saut au signe opposé à celui de départ">Dénouement du lien</span>' : '';
+  const part = n.partial ? '<span class="zr-part">partielle</span>' : '';
+  const ages = n.level <= 2 ? ` · âge ${zrNum(zrAge(n.start))}–${zrNum(zrAge(n.end))}` : '';
+  return `<span class="zr-sign">${SIGN_GLYPH[n.sign]}</span><span class="dasha-lord zr-signname">${SIGNS[n.sign]}</span>`
+    + `<span class="zr-planet"><span class="zr-pg">${ZR_LORD_GLYPH[n.lord]}</span> ${n.lord}</span>${peak}${lb}${part}`
+    + `<span class="dasha-dates">${zrDate(n.start, n.level)} → ${zrDate(n.end, n.level)}</span>`
+    + `<span class="dasha-dur">${zrDurTxt(n)}${ages}</span>`;
+}
+
+// ---- Rendu de l'arbre (dépliage paresseux ; la chaîne en cours est dépliée jusqu'à L2)
+function zrNodeHtml(n, now){
+  n.id = zrNodes.push(n) - 1;
+  const on = now >= n.start && now < n.end;
+  if (n.level === 4) return `<div class="praty-row zr-row${on ? ' is-now' : ''}">${zrLabel(n)}</div>`;
+  const open = on && n.level <= 2;
+  const body = open ? zrChildren(n, lastZR.lotSign).map(k => zrNodeHtml(k, now)).join('') : '';
+  return `<details class="${n.level === 1 ? 'maha' : 'bhukti'} dasha-node${on ? ' is-now' : ''}" data-zr="${n.id}"${open ? ' open data-filled="1"' : ''}>`
+    + `<summary>${zrLabel(n)}</summary><div class="${n.level === 1 ? 'maha-inner' : 'bhukti-inner'}">${body}</div></details>`;
+}
+
+function runZR(){
+  if (!lastChart) return;
+  const lon = zrLotLon(zrUI.lot), lotSign = Math.floor(lon / 30);
+  const ageMax = Math.min(300, Math.max(1, zrUI.ageMax || 100));
+  lastZR = { kind:zrUI.lot, lon, lotSign, birthJd:lastChart.jd, ageMax, l1:zrLevel1(lotSign, lastChart.jd, ageMax) };
+  zrNodes.length = 0;
+  renderZR();
+  $('#zrCard').hidden = false;
+}
+
+function renderZR(){
+  const Z = lastZR, now = zrNowJd(), f = fmtDM(Z.lon);
+  const lotName = Z.kind === 'fortune' ? 'Part de Fortune (Tyche)' : "Part d'Esprit (Daimôn)";
+  $('#zrLotInfo').innerHTML = `<b>${lotName}</b> : ${f.text} ${f.glyph} ${f.sign} — thème ${lastChart.isDay ? 'diurne' : 'nocturne'}. `
+    + `Seul le <b>signe</b> compte pour Valens : la première période s'ouvre en <b>${SIGNS[Z.lotSign]}</b> (maître ${ZR_LORD[Z.lotSign]}) à la naissance, `
+    + `et les pics se comptent à partir de ce signe.`;
+
+  // Période en cours, aux quatre niveaux
+  const chain = [];
+  let cur = Z.l1.find(n => now >= n.start && now < n.end);
+  while (cur){
+    chain.push(cur); if (cur.level === 4) break;
+    cur = zrChildren(cur, Z.lotSign).find(n => now >= n.start && now < n.end);
+  }
+  if (chain.length){
+    $('#zrNow').innerHTML = `<span class="dn-label">Période en cours</span>` + chain.map(n =>
+      `<div class="zr-nowline"><span class="zr-lv">L${n.level}</span><span class="zr-sign">${SIGN_GLYPH[n.sign]}</span>`
+      + `<span class="dn-chain">${SIGNS[n.sign]}</span><span class="zr-planet"><span class="zr-pg">${ZR_LORD_GLYPH[n.lord]}</span> ${n.lord}</span>`
+      + `${n.peak ? '<span class="zr-badge zr-peak">Pic</span>' : ''}${n.lb ? '<span class="zr-badge zr-lb">Dénouement du lien</span>' : ''}`
+      + `<span class="dn-dates">${zrDate(n.start, n.level)} → ${zrDate(n.end, n.level)}${n.level === 4 ? ' UT' : ''}</span></div>`).join('');
+  } else {
+    $('#zrNow').innerHTML = `<span class="dn-label">Période en cours</span><span class="dn-dates">hors de la plage affichée (âge supérieur à ${Z.ageMax} ans, ou date antérieure à la naissance).</span>`;
+  }
+  $('#zrBody').innerHTML = Z.l1.map(n => zrNodeHtml(n, now)).join('');
+}
+
+// Dépliage paresseux : les sous-périodes sont calculées à l'ouverture.
+$('#zrBody').addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d.matches || !d.matches('details[data-zr]') || !d.open || d.dataset.filled || !lastZR) return;
+  const n = zrNodes[+d.dataset.zr]; if (!n) return;
+  d.dataset.filled = '1';
+  const now = zrNowJd();
+  d.querySelector(':scope > div').innerHTML = zrChildren(n, lastZR.lotSign).map(k => zrNodeHtml(k, now)).join('');
+}, true);
+
+$('#zrLot').addEventListener('change', e => { zrUI.lot = e.target.value; if (lastChart){ runZR(); refreshExportScope('zr'); } });
+$('#zrAge').addEventListener('change', e => {
+  const v = parseInt(e.target.value, 10);
+  if (v >= 1){ zrUI.ageMax = Math.min(300, v); if (lastChart){ runZR(); refreshExportScope('zr'); } }
+});
+$('#zrExpDepth').addEventListener('change', e => { zrUI.expDepth = +e.target.value; refreshExportScope('zr'); });
+
+// --- Exports « Zodiacal Releasing »
+function zrWalk(depth, cb){
+  const rec = (n, path) => { cb(n, path); if (n.level < depth) for (const k of zrChildren(n, lastZR.lotSign)) rec(k, path.concat(n)); };
+  lastZR.l1.forEach(n => rec(n, []));
+}
+const zrFlags = n => [n.peak ? 'pic' : '', n.lb ? 'dénouement du lien' : '', n.partial ? 'partielle' : ''].filter(Boolean).join(', ');
+const zrLotName = () => lastZR.kind === 'fortune' ? 'Part de Fortune' : "Part d'Esprit";
+function zrText(){
+  if (!lastZR) return '(Zodiacal Releasing non calculé.)';
+  const Z = lastZR, i = lastChart.input, f = fmtDM(Z.lon);
+  let out = `ZODIACAL RELEASING — ${zrLotName()}\n`;
+  if (i.name) out += `${i.name}\n`;
+  out += `${zz(i.da)}/${zz(i.mo)}/${i.y}  ${zz(i.hh)}:${zz(i.mi)}  (UTC${i.tz >= 0 ? '+' : ''}${i.tz})\n`;
+  out += `${zrLotName()} : ${f.text} ${f.sign} (signe de départ : ${SIGNS[Z.lotSign]}) — thème ${lastChart.isDay ? 'diurne' : 'nocturne'}\n`;
+  out += `Niveaux L1 à L${zrUI.expDepth} · jusqu'à l'âge de ${Z.ageMax} ans · L1 en années de 365,25 j, L2 en mois de 30 j, L3 à 2,5 j et L4 à 5 h par unité · dates en UT\n${'-'.repeat(78)}\n`;
+  zrWalk(zrUI.expDepth, n => {
+    const fl = zrFlags(n);
+    out += `${'   '.repeat(n.level - 1)}L${n.level} ${pad(SIGNS[n.sign], 11)} ${pad(n.lord, 8)} ${zrDate(n.start, n.level)} → ${zrDate(n.end, n.level)}  ${zrDurTxt(n)}${fl ? '  [' + fl + ']' : ''}\n`;
+  });
+  return out;
+}
+function zrCsv(){
+  if (!lastZR) return '(Zodiacal Releasing non calculé.)';
+  const rows = ['Niveau,Chaine,Signe,Maitre,Debut,Fin,Duree,Unite,Pic,Denouement_du_lien,Partielle'];
+  zrWalk(zrUI.expDepth, (n, path) => {
+    const [v, u] = zrDur(n);
+    rows.push([n.level, path.concat(n).map(x => SIGNS[x.sign]).join(' > '), SIGNS[n.sign], n.lord,
+      zrDate(n.start, n.level), zrDate(n.end, n.level), (Math.round(v * 100) / 100), u,
+      n.peak ? 'oui' : 'non', n.lb ? 'oui' : 'non', n.partial ? 'oui' : 'non'].join(','));
+  });
+  return rows.join('\n');
+}
+function zrJson(){
+  if (!lastZR) return '{}';
+  const Z = lastZR, f = fmtDM(Z.lon);
+  const conv = n => {
+    const [v, u] = zrDur(n);
+    const o = { niveau:n.level, signe:SIGNS[n.sign], maitre:n.lord, debut:zrDate(n.start, n.level), fin:zrDate(n.end, n.level),
+                duree:{ valeur:Math.round(v * 100) / 100, unite:u }, pic:n.peak, denouement_du_lien:n.lb, partielle:n.partial };
+    if (n.level < zrUI.expDepth) o.sous_periodes = zrChildren(n, Z.lotSign).map(conv);
+    return o;
+  };
+  return JSON.stringify({
+    lot:{ nom:zrLotName(), longitude:+Z.lon.toFixed(6), signe_de_depart:SIGNS[Z.lotSign], degres:f.d, minutes:f.m, secte:lastChart.isDay ? 'diurne' : 'nocturne' },
+    parametres:{ age_max:Z.ageMax, niveaux_exportes:zrUI.expDepth, annee_L1_jours:365.25, mois_L2_jours:30, unite_L3_jours:2.5, unite_L4_heures:5, dates:'UT' },
+    periodes: Z.l1.map(conv)
+  }, null, 2);
+}
+
 
 // Au chargement : calculer directement le thème pré-rempli (données de naissance),
 // avec les transits du jour. Le bouton « Maintenant » reste disponible pour basculer sur le ciel actuel.
