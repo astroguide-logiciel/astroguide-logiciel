@@ -768,9 +768,9 @@
     <div class="tabpanel" data-panel="zr" role="tabpanel" aria-labelledby="tab-zr" hidden>
       <section class="card" id="zrCard" aria-labelledby="zr-title" hidden>
         <h2 id="zr-title">Zodiacal Releasing</h2>
-        <p class="sub">Technique hellénistique de Vettius Valens : la vie se découpe en chapitres dont les maîtres sont les planètes gouvernant les signes, à partir du signe d'un Lot. Quatre niveaux emboîtés (L1 à L4), calculés depuis le thème natal ci-dessus.</p>
+        <p class="sub">Technique hellénistique de Vettius Valens : la vie se découpe en chapitres dont les maîtres sont les planètes gouvernant les signes, à partir du signe d'une Part. Quatre niveaux emboîtés (L1 à L4), calculés depuis le thème natal ci-dessus.</p>
         <div class="dasha-controls">
-          <label>Lot de départ
+          <label>Part de départ
             <select id="zrLot">
               <option value="fortune" selected>Part de Fortune (Tyche) · corps, circonstances</option>
               <option value="spirit">Part d'Esprit (Daimôn) · action, intention</option>
@@ -783,7 +783,7 @@
         <div id="zrLotInfo" class="dasha-moon"></div>
         <div id="zrNow" class="dasha-now"></div>
         <div class="zr-legend">
-          <span><span class="zr-badge zr-peak">Pic</span> sous-période en angle (I, IV, VII, X) du signe du Lot</span>
+          <span><span class="zr-badge zr-peak">Pic</span> sous-période en angle (I, IV, VII, X) du signe de la Part</span>
           <span><span class="zr-badge zr-lb">Dénouement du lien</span> saut au signe opposé</span>
           <span><span class="zr-part">partielle</span> tronquée par la fin de la période parente</span>
         </div>
@@ -796,7 +796,7 @@
         <p class="sub" style="margin-bottom:4px">Dans les textes grecs, la technique s'appelle <i>aphesis</i> (« relâchement ») ; on parle aussi de périodes aphétiques zodiacales.</p>
 
         <h3>Le principe</h3>
-        <p>On choisit un Lot, la Fortune ou l'Esprit. Seul son <b>signe</b> compte, pas son degré. Ce signe ouvre la première période de la vie ; le suivant dans l'ordre du zodiaque prend la relève, et ainsi de suite. Chaque signe dure les « années mineures » de son maître, et la période est colorée par ce maître et par la place de son signe dans le thème.</p>
+        <p>On choisit une Part, la Fortune ou l'Esprit. Seul son <b>signe</b> compte, pas son degré. Ce signe ouvre la première période de la vie ; le suivant dans l'ordre du zodiaque prend la relève, et ainsi de suite. Chaque signe dure les « années mineures » de son maître, et la période est colorée par ce maître et par la place de son signe dans le thème.</p>
 
         <h3>Durée de chaque signe</h3>
         <p class="tbl">Bélier et Scorpion (Mars) 15 · Taureau et Balance (Vénus) 8 · Gémeaux et Vierge (Mercure) 20 · Cancer (Lune) 25 · Lion (Soleil) 19 · Sagittaire et Poissons (Jupiter) 12 · Capricorne (Saturne) 27 · Verseau (Saturne) 30. Total d'un tour complet du zodiaque : 211 ans.</p>
@@ -811,14 +811,14 @@
         <p>Chaque niveau repart du signe de la période qui le contient. Les sous-périodes ne sont pas ajustées à la durée du parent : quand le parent prend fin, la sous-période en cours est coupée net (« partielle »).</p>
 
         <h3>Pics</h3>
-        <p>Une sous-période est un <b>pic</b> lorsque son signe est en angle par rapport au signe du Lot : en 1<sup>re</sup>, 4<sup>e</sup>, 7<sup>e</sup> ou 10<sup>e</sup> place. La 10<sup>e</sup> est traditionnellement la plus marquante. Ce sont des temps de plus grande visibilité et d'activité dans les domaines que le Lot représente.</p>
+        <p>Une sous-période est un <b>pic</b> lorsque son signe est en angle par rapport au signe de la Part : en 1<sup>re</sup>, 4<sup>e</sup>, 7<sup>e</sup> ou 10<sup>e</sup> place. La 10<sup>e</sup> est traditionnellement la plus marquante. Ce sont des temps de plus grande visibilité et d'activité dans les domaines que le Lot représente.</p>
 
         <h3>Dénouement du lien</h3>
         <p>Si le parent dure assez longtemps pour que la suite des sous-périodes ait parcouru les douze signes, elle ne boucle pas sur son signe de départ : elle saute au <b>signe opposé</b>. Ce passage, souvent appelé « loosing of the bond », marque un tournant dans le récit de la période.</p>
 
         <h3>Fortune ou Esprit ?</h3>
-        <p>Le Lot de Fortune parle du corps, de la santé, des ressources et des circonstances qui nous arrivent. Le Lot d'Esprit parle de la vie mentale, des intentions, des choix et de l'action. On les lit côte à côte, et avec les autres techniques : profections, révolutions solaires, transits. Quand plusieurs techniques désignent la même période, la convergence est plus parlante.</p>
-        <p class="hint">Les Lots sont calculés avec la formule hellénistique sensible à la secte : de jour, Fortune = Asc + Lune − Soleil et Esprit = Asc + Soleil − Lune ; de nuit, on inverse.</p>
+        <p>La Part de Fortune parle du corps, de la santé, des ressources et des circonstances qui nous arrivent. La Part d'Esprit parle de la vie mentale, des intentions, des choix et de l'action. On les lit côte à côte, et avec les autres techniques : profections, révolutions solaires, transits. Quand plusieurs techniques désignent la même période, la convergence est plus parlante.</p>
+        <p class="hint">Les Parts sont calculées avec la formule hellénistique sensible à la secte : de jour, Fortune = Asc + Lune − Soleil et Esprit = Asc + Soleil − Lune ; de nuit, on inverse.</p>
       </section>
 
       <section class="card export-block" id="export-zr">
@@ -3449,11 +3449,11 @@ function eclipsesJson(){
 
 /* ====================================================================
    ZODIACAL RELEASING  (onglet « Zodiacal Releasing »)
-   Technique de Vettius Valens (Anthologie IV). Départ au signe d'un Lot (seul le signe compte).
+   Technique de Vettius Valens (Anthologie IV). Départ au signe d'une Part (seul le signe compte).
    L1 : années mineures (année de 365,25 j) · L2 : mêmes nombres en mois de 30 j ·
    L3 : 2,5 j par unité · L4 : 5 h par unité. Chaque niveau repart du signe du parent ;
    la dernière sous-période est tronquée (« partielle ») ; après 12 signes, saut au signe
-   opposé à celui de départ (dénouement du lien). Pic = signe en angle (I, IV, VII, X) du Lot.
+   opposé à celui de départ (dénouement du lien). Pic = signe en angle (I, IV, VII, X) de la Part.
    Les niveaux 2 à 4 sont calculés à la demande (au dépliage).
    ==================================================================== */
 const ZR_YEARS = [15,8,20,25,19,20,8,15,12,27,30,12];                      // années mineures, Bélier..Poissons
@@ -3481,7 +3481,7 @@ function zrChildren(node, lotSign){
   }
   return out;
 }
-// Niveau 1 : depuis le signe du Lot, jusqu'à couvrir l'âge ageMax.
+// Niveau 1 : depuis le signe de la Part, jusqu'à couvrir l'âge ageMax.
 function zrLevel1(lotSign, birthJd, ageMax){
   const out = []; let t = birthJd, sign = lotSign;
   while ((t - birthJd) / ZR_YEARDAYS < ageMax){
@@ -3518,7 +3518,7 @@ const zrDurTxt = n => { const [v, u] = zrDur(n); return `${zrNum(v)} ${u}`; };
 const zrAge = jd => (jd - lastZR.birthJd) / ZR_YEARDAYS;
 
 function zrLabel(n){
-  const peak = n.peak ? '<span class="zr-badge zr-peak" title="Pic : signe en angle (I, IV, VII, X) du signe du Lot">Pic</span>' : '';
+  const peak = n.peak ? '<span class="zr-badge zr-peak" title="Pic : signe en angle (I, IV, VII, X) du signe de la Part">Pic</span>' : '';
   const lb = n.lb ? '<span class="zr-badge zr-lb" title="Dénouement du lien : saut au signe opposé à celui de départ">Dénouement du lien</span>' : '';
   const part = n.partial ? '<span class="zr-part">partielle</span>' : '';
   const ages = n.level <= 2 ? ` · âge ${zrNum(zrAge(n.start))}–${zrNum(zrAge(n.end))}` : '';
@@ -3635,7 +3635,7 @@ function zrJson(){
     return o;
   };
   return JSON.stringify({
-    lot:{ nom:zrLotName(), longitude:+Z.lon.toFixed(6), signe_de_depart:SIGNS[Z.lotSign], degres:f.d, minutes:f.m, secte:lastChart.isDay ? 'diurne' : 'nocturne' },
+    part:{ nom:zrLotName(), longitude:+Z.lon.toFixed(6), signe_de_depart:SIGNS[Z.lotSign], degres:f.d, minutes:f.m, secte:lastChart.isDay ? 'diurne' : 'nocturne' },
     parametres:{ age_max:Z.ageMax, niveaux_exportes:zrUI.expDepth, annee_L1_jours:365.25, mois_L2_jours:30, unite_L3_jours:2.5, unite_L4_heures:5, dates:'UT' },
     periodes: Z.l1.map(conv)
   }, null, 2);
